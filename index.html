@@ -144,9 +144,23 @@ select,input[type=text],input[type=number]{border-color:var(--line);padding:6px 
 .wst:empty{display:none}
 .wst.bad{color:var(--bad)}
 .chk{display:flex;gap:6px;align-items:center;font-size:13px}
+.klg{display:flex;align-items:center;gap:0;font-size:11.5px;color:var(--muted);margin:4px 0}.klg i{display:inline-block;width:18px;height:9px}.klg span{margin-left:8px}
 .mlg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--muted);margin-top:6px}
 .mlg i,.sw{display:inline-block;width:12px;height:9px;margin-right:4px;vertical-align:-1px;border:1px solid #0004}
 .hint.bad{color:var(--bad)}
+.olt{width:100%;border-collapse:collapse;font-size:12.5px}
+.olt td{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.olt tr.og th{text-align:left;font-family:var(--display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 4px 3px}
+.olt td.ov{white-space:nowrap;text-align:left;width:128px}
+.olt td:first-child{text-align:left}
+.olt td.ol{text-align:right}
+.olt .ov input{width:74px;padding:3px 5px}
+.olt .ov small{color:var(--muted);display:inline-block;min-width:44px}
+.olt .ol{color:var(--muted);font-size:11.5px}
+.olt .ol.oma{color:var(--warn)}
+.olt select{width:100%}
+.oq{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--bg);color:var(--muted);font-size:10px;text-align:center;line-height:14px;cursor:help}
+.oreset{border:0;background:transparent;padding:0 4px;color:var(--muted);cursor:pointer}
 
 /* uuden alueen ikkuna */
 dialog#va{border:0;padding:0;border-radius:14px;box-shadow:0 20px 60px #0005;width:min(1100px,96vw);max-height:94vh;background:var(--panel);color:var(--ink)}
@@ -167,6 +181,16 @@ dialog#va::backdrop{background:#0b141a99}
 .vahits button b{font-family:var(--display)}
 .vahits button:disabled{opacity:.55;cursor:not-allowed}
 .toast{border-radius:8px;box-shadow:var(--shadow);z-index:50}
+dialog.pop{border:0;padding:0;border-radius:14px;box-shadow:0 20px 60px #0005;width:min(560px,96vw);max-height:94vh;background:var(--panel);color:var(--ink)}
+dialog.pop::backdrop{background:#0b141a99}
+.lkl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.lkk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;font-size:13px}
+.lkh{display:flex;flex-direction:column}.lkh small{color:var(--muted)}
+.lkf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;border-left:3px solid var(--accent);padding-left:8px}
+.lkf.muu{border-left-color:var(--line);opacity:.8}.lkf q{grid-column:1/-1;font-size:12px;color:var(--muted);font-style:italic}
+.lkf em{font-style:normal;color:var(--muted);font-size:12px}
+.lkm input[type=number]{width:90px}.lkm input[type=text]{flex:1;min-width:140px}.lkm select{flex:1;min-width:160px}
+ul.genrap{margin:6px 0 0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:4px}
 @media (max-width:960px){ .sheet{top:auto} .planbar{justify-content:flex-start} }
 @media (max-width:600px){ .brand b{font-size:18px} .planbar button{flex:1} .top{position:static} }
 </style>
@@ -180,6 +204,7 @@ dialog#va::backdrop{background:#0b141a99}
     <span class="status" id="status">Ei tallennettu</span>
     <button type="button" class="pri" id="save" title="Ctrl+S">Tallenna</button>
     <button type="button" id="save-as" title="Tallentaa kopion uudella nimellä ja jatkaa sen muokkausta">Tallenna uutena versiona</button>
+    <button type="button" id="import-json-top" class="ghost" title="Avaa editorista ladattu JSON-tiedosto (suunnitelma ja sen alue)">Tuo JSON…</button>
   </div>
 </div></header>
 
@@ -193,6 +218,9 @@ dialog#va::backdrop{background:#0b141a99}
       <button type="button" id="add-piha">+ Pihapaikat</button>
       <button type="button" id="add-kansi">+ Pihakansi</button>
       <button type="button" id="add-ramppi">+ Ramppi</button>
+      <button type="button" id="add-ptalo" title="Monikerroksinen pysäköintitalo: keskiluiska, puolikerrosratkaisu, kalteva taso tai rinne">+ Pysäköintitalo</button>
+      <button type="button" id="add-aprivi" title="Autopaikkarivi: yksittäinen paikka tai 1–n paikan kampa">+ Autopaikat</button>
+      <button type="button" id="gen-open" class="pri" title="Tekee yhden muokattavan luonnoksen annetulla tehokkuudella tai kerrosalalla">Luonnos tehokkuudella…</button>
       <span class="sp"></span>
       <button type="button" id="undo" title="Kumoa (Ctrl+Z)">Kumoa</button>
       <button type="button" id="fit" title="Sovita näkymä alueeseen">Sovita</button>
@@ -204,6 +232,7 @@ dialog#va::backdrop{background:#0b141a99}
       <span><i style="background:var(--mass)"></i>Lamelli / pistetalo</span>
       <span><i style="background:var(--stall)"></i>Pihapaikat</span>
       <span><i style="border:1.5px dashed var(--kansi);background:transparent"></i>Pihakansi / halli</span>
+      <span><i style="background:transparent;border-color:var(--kansi)"></i>Autopaikka kannen / talon alla</span>
       <span><i style="background:var(--ramp)"></i>Ramppi</span>
       <span><i style="background:var(--rak)"></i>Nykyinen rakennus</span>
       <span><b style="color:var(--mass-ink)">V*</b> = ylin kerros sisäänvedetty</span>
@@ -212,7 +241,7 @@ dialog#va::backdrop{background:#0b141a99}
 
   <aside class="side">
     <div class="kpis">
-      <div class="kpi"><b id="k-kem">–</b><span>kerrosala k-m²</span></div>
+      <div class="kpi" title="Kerrosala = bruttoala × kerroin (Oletukset-välilehti)"><b id="k-kem">–</b><span>kerrosala k-m² <span id="k-bru"></span></span></div>
       <div class="kpi"><b id="k-e">–</b><span>tehokkuus e</span></div>
       <div class="kpi"><b id="k-as">–</b><span>asuntoa (arvio)</span></div>
       <div class="kpi"><b id="k-ap">–</b><span>autopaikat / tarve</span></div>
@@ -225,7 +254,7 @@ dialog#va::backdrop{background:#0b141a99}
       <button type="button" role="tab" data-t="kohde">Kohde</button>
       <button type="button" role="tab" data-t="tarkistus">Tarkistus</button>
       <button type="button" role="tab" data-t="kartta">Kartta ja melu</button>
-      <button type="button" role="tab" data-t="normi">Normi</button>
+      <button type="button" role="tab" data-t="normi">Oletukset</button>
       <button type="button" role="tab" data-t="suunnitelmat">Suunnitelmat</button>
       <button type="button" role="tab" data-t="alue">Alue</button>
     </nav>
@@ -238,46 +267,32 @@ dialog#va::backdrop{background:#0b141a99}
 
     <div class="pane" data-tab="tarkistus" role="tabpanel" hidden>
       <ul class="checks" id="checks"></ul>
+      <div id="piha-erittely"></div>
+      <div id="gen-raportti"></div>
       <h3>Vertailu lähtöpohjiin</h3>
       <div style="overflow-x:auto"><table id="cmp"></table></div>
     </div>
 
     <div class="pane" data-tab="kartta" role="tabpanel" hidden>
       <div id="wms"></div>
-      <h3>Melu taloissa (Lden)</h3>
+      <h3>Melu taloissa</h3>
       <div id="melu-res"></div>
-      <p class="hint">Meluselvitykset (Espoo ja Helsinki 2022) on laskettu nykytilanteelle: suunnitellut talot eivät siinä vaimenna melua, joten julkisivuluvut ovat vapaan kentän arvioita ja talojen katvepuolet ovat todellisuudessa hiljaisempia. Ohjearvo oleskelualueille on päivällä 55 dB (LAeq) – Lden on eri suure, joten tulos on suuntaa-antava.</p>
+      <p class="hint">Meluselvitykset (Espoo ja Helsinki 2022 Lden, Vantaa Väylävirasto 2022 LAeq päivä) on laskettu nykytilanteelle: suunnitellut talot eivät siinä vaimenna melua, joten julkisivuluvut ovat vapaan kentän arvioita ja talojen katvepuolet ovat todellisuudessa hiljaisempia. Ohjearvo oleskelualueille on päivällä 55 dB (LAeq) – Lden on eri suure, joten Espoon ja Helsingin tulos on suuntaa-antava.</p>
       <h3>Piirroksen omat tasot</h3>
       <div class="row" id="layers"></div>
     </div>
 
     <div class="pane" data-tab="normi" role="tabpanel" hidden>
-      <div class="fields">
-        <label class="wide">Pysäköintinormi
-          <select id="n-preset">
-            <option value="ak">Espoo AK: 1 ap / 110 k-m², väh. 0,5 ap/as</option>
-            <option value="ak-kev">Espoo AK keskitetty (alueluokat I–II): −30 %, väh. 0,4 ap/as</option>
-            <option value="ap12">Espoo AP/AR luokat I–II: 1 ap / 85 k-m², väh. 1 ap/as</option>
-            <option value="ap34">Espoo AP/AR luokat III–IV: 1 ap / 70 k-m², väh. 1 ap/as</option>
-            <option value="oma">Oma normi</option>
-          </select></label>
-        <label>k-m² / ap<input type="number" id="n-normi" min="30" max="400" step="5"></label>
-        <label>Kevennys %<input type="number" id="n-kev" min="0" max="60" step="5"></label>
-        <label>Väh. ap / asunto<input type="number" id="n-apmin" min="0" max="2" step="0.05"></label>
-        <label>Asuntokeskikoko m²<input type="number" id="n-koko" min="25" max="120" step="1"></label>
-        <label>HA / kem<input type="number" id="n-hak" min="0.6" max="0.9" step="0.01"></label>
-        <label>Rakennusväli väh. m<input type="number" id="n-vali" min="4" max="30" step="0.5"></label>
-        <label>Kerrosluku min<input type="number" id="n-kmin" min="1" max="12" step="1"></label>
-        <label>Kerrosluku max<input type="number" id="n-kmax" min="1" max="16" step="1"></label>
-      </div>
-      <p class="hint">Valmiit pysäköintinormit ovat Espoon (taulukkoarvot TARKISTA); Helsingin ja Vantaan alueilla käytä toistaiseksi omaa normia. Halli talon alla 30 m²/ap (leveys oletuksena 16 m), pihakannen alla 28 m²/ap, pihapaikat 2,5 × 5 m + 6 m ajoväylä (16 m syvä kenttä = kaksi riviä, 11 m = yksi), ramppi vähintään 27 m.</p>
+      <p class="hint" style="margin:0">Kaikki laskennan oletukset ja niiden lähteet. Muutettu arvo merkitään omaksi (↺ palauttaa oletuksen); arvot tallentuvat suunnitelman mukana. Massojen pituus ja runkosyvyys ovat bruttomittoja, autopaikat, tehokkuus, asunnot ja pyöräpaikat lasketaan kerrosalasta.</p>
+      <div id="olet"></div>
+      <div id="lk"></div>
     </div>
 
     <div class="pane" data-tab="suunnitelmat" role="tabpanel" hidden>
       <div class="plans" id="plans"></div>
       <p class="hint" id="plans-hint"></p>
       <h3>Tiedostot</h3>
-      <div class="row"><button type="button" id="export-json">Lataa JSON</button><button type="button" id="export-svg">Lataa piirros (SVG)</button><button type="button" id="import-json">Tuo JSON…</button><input type="file" id="import-file" accept=".json,application/json" hidden></div>
+      <div class="row"><button type="button" class="pri" id="export-pdf" title="A3 vaaka: piirros, tunnusluvut, oletukset lähteineen, tarkistukset ja kaavatieto">Lataa PDF</button><button type="button" id="export-json">Lataa JSON</button><button type="button" id="export-svg">Lataa piirros (SVG)</button><button type="button" id="import-json">Tuo JSON…</button><input type="file" id="import-file" accept=".json,application/json" hidden></div>
     </div>
 
     <div class="pane" data-tab="alue" role="tabpanel" hidden>
@@ -305,6 +320,18 @@ dialog#va::backdrop{background:#0b141a99}
   <div class="valist" id="va-list"></div>
   <div class="row"><input type="text" id="va-name" placeholder="Alueen nimi (valinnainen)" style="flex:1;min-width:200px" aria-label="Alueen nimi"><button type="button" class="pri" id="va-create" disabled>Luo suunnittelualue</button><button type="button" id="va-clear">Tyhjennä valinta</button><button type="button" id="va-skip">Peruuta</button></div>
 </div></dialog>
+<dialog id="gen" class="pop" aria-labelledby="gen-title"><div class="vain">
+  <div class="vahead"><h2 id="gen-title">Luonnos tehokkuudella</h2><button type="button" class="x" id="gen-close" aria-label="Sulje">×</button></div>
+  <p class="hint" style="margin:0">Tekee yhden luonnoksen, joka korvaa nykyiset kohteet (Kumoa palauttaa ne). Lamellit kehyksen suuntaisesti rakennusalalle, rakennusväli ja kerrosluku Oletukset-välilehdeltä. Haku kokeilee suunnat, rivit, kerrosluvut ja pysäköintiratkaisut ja valitsee parhaan.</p>
+  <div class="fields">
+    <label>Tavoite<select id="gen-laji"><option value="e">tehokkuus e</option><option value="kem">kerrosala k-m²</option></select></label>
+    <label>Arvo<input type="number" id="gen-e" step="0.05" min="0" inputmode="decimal"></label>
+    <label class="wide">Pysäköinti<select id="gen-mode"><option value="kaikki">Kokeile kaikki (piha, halli, kansi)</option><option value="piha">Pihapaikat</option><option value="halli">Halli talon alla</option><option value="halli+piha">Halli talon alla + pihapaikat</option><option value="kansi">Pihakansi + ramppi</option></select></label>
+    <label class="chk wide"><input type="checkbox" id="gen-piste" checked> Kokeile myös pistetaloja</label>
+  </div>
+  <div class="row"><button type="button" class="pri" id="gen-run">Tee luonnos</button></div>
+  <div id="gen-out"></div>
+</div></dialog>
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
@@ -314,11 +341,69 @@ const ROM = ['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','X
 const fmt = n => Math.round(n).toLocaleString('fi-FI');
 const fi = (x,d=2) => Number(x).toFixed(d).replace('.',',');
 const rnd = x => Math.floor(x + 0.5);
-const RAMP_MIN = 27, HALLI_M2 = 30, KANSI_M2 = 28;
+// ---------- oletukset: kaikki laskennan oletukset yhdessä paikassa ----------
+// paikka: 'normi' = S.normi, 'asetus' = S.asetus, muuten S.olet. lahde: oletusarvon peruste.
+const OLET = [
+  {ryhma:'Kerrosala ja asunnot'},
+  {k:'kerroin', t:'Kerrosala / bruttoala', y:'', def:0.8, step:0.01, min:0.5, max:1, lahde:'oletus: k-m² ≈ 80 % bruttoalasta (kem/brm 0,80)', ohje:'Massojen pituus ja runkosyvyys ovat bruttomittoja. Kerrosala = bruttoala × kerroin. Autopaikat, tehokkuus, asunnot ja pyöräpaikat lasketaan kerrosalasta.'},
+  {k:'hak', paikka:'normi', t:'Huoneistoala / kerrosala', y:'', def:0.78, step:0.01, min:0.5, max:0.95, lahde:'oletus'},
+  {k:'koko', paikka:'normi', t:'Asuntojen keskikoko', y:'m² HA', def:55, step:1, min:25, max:120, lahde:'oletus'},
+  {ryhma:'Pysäköintinormi', preset:true},
+  {k:'normi', paikka:'normi', t:'Kerrosalaa / autopaikka', y:'k-m²/ap', def:110, step:5, min:30, max:400, normi:true},
+  {k:'kev', paikka:'normi', t:'Kevennys', y:'%', def:0, step:5, min:0, max:60, normi:true},
+  {k:'apmin', paikka:'normi', t:'Vähintään autopaikkoja / asunto', y:'ap/as', def:0.5, step:0.05, min:0, max:2, normi:true},
+  {k:'invaPer', t:'Inva-paikka / autopaikkaa', y:'ap', def:30, step:1, min:5, max:100, lahde:'oletus: 1 / 30 ap'},
+  {ryhma:'Pysäköintiratkaisut'},
+  {k:'apL', t:'Autopaikan leveys', y:'m', def:2.5, step:0.1, min:2.2, max:3.6, lahde:'oletus'},
+  {k:'apD', t:'Autopaikan pituus', y:'m', def:5, step:0.1, min:4.5, max:6, lahde:'oletus'},
+  {k:'vayla', t:'Ajoväylä', y:'m', def:6, step:0.5, min:3, max:8, lahde:'oletus', ohje:'Pihakenttä: kaksi riviä, kun syvyys ≥ 2 × pituus + ajoväylä (16 m), yksi rivi, kun ≥ pituus + ajoväylä (11 m).'},
+  {k:'kansiTalot', t:'Kannen alla paikat myös talojen alla', y:'1 / 0', def:1, step:1, min:0, max:1, lahde:'oletus: 1 = talot seisovat kannen päällä, halli jatkuu niiden alle', ohje:'Kannen ja talon alla olevan hallin autopaikat piirretään moduuleina (2 × pituus + ajoväylä = kaksi riviä, pituus + ajoväylä = yksi rivi) ja kapasiteetti on piirrettyjen paikkojen määrä. Talon alla olevan hallin paikat jatkuvat aina koko hallin alalle. Kannen alla talojen alle jäävää osaa ei vähennetä (1); arvolla 0 talojen pohja-ala jätetään pois. Paikat eivät mene rampin päälle.'},
+  {k:'halliM2', t:'Halli talon alla, vertailuarvio', y:'m²/ap', def:30, step:1, min:20, max:45, lahde:'oletus (sis. ajoväylät), vain vertailuun'},
+  {k:'kansiM2', t:'Pihakannen alla, vertailuarvio', y:'m²/ap', def:28, step:1, min:20, max:45, lahde:'oletus (sis. ajoväylät), vain vertailuun', ohje:'Vanha arvio: kannen ala, josta on vähennetty talojen alle menevä osa, jaettuna tällä luvulla. Näytetään vertailuna piirrettyjen paikkojen rinnalla.'},
+  {k:'invaL', t:'Inva-paikan leveys', y:'m', def:3.6, step:0.1, min:3, max:5, lahde:'Helsinki: pysäköintilaitoksen suunnitteluohje 1.0 (> 3,6 m)'},
+  {k:'rampL', t:'Rampin (ajotunnelin) leveys', y:'m', def:7, step:0.5, min:3, max:12, lahde:'oletus: kaksisuuntainen ajo 7,0 m (vrt. Helsingin pysäköintilaitosohje: ajorata 7,0 m)', ohje:'Uuden rampin ja massoittelugeneraattorin sisärampin leveys. Olemassa olevien ramppien leveyttä voi muuttaa kohteen tiedoista.'},
+  {k:'korkeus', t:'Hallin korkeusero (rampin lasku)', y:'m', def:3, step:0.1, min:2.4, max:6, lahde:'oletus: vapaa korkeus 2,4 m + rakenteet', ohje:'Ramppi laskee kansi- tai hallitasolle tämän verran. Helsingin pysäköintilaitosohje: ajoväylän vapaa korkeus vähintään 2,4 m.'},
+  {k:'rampKat', t:'Rampin kaltevuus enintään, katettu (1 : x)', y:'1:x', def:7, step:0.5, min:4, max:20, lahde:'yleinen käytäntö 1:7 (n. 14 %), TARKISTA RT-kortista', ohje:'Rampin keskiosan jyrkin sallittu kaltevuus. Ramppi laskee aina hallin korkeuseron; pituus ratkaisee kaltevuuden 1:x = (pituus − siirtymäosa) / korkeusero, joten pidempi ramppi on loivempi. Sisäramppi talon sisällä on aina katettu.'},
+  {k:'rampUlko', t:'Rampin kaltevuus enintään, kattamaton (1 : x)', y:'1:x', def:10, step:0.5, min:4, max:20, lahde:'yleinen käytäntö 1:10 (10 %, talviliukkaus), TARKISTA RT-kortista'},
+  {k:'rampSiirt', t:'Siirtymäosa rampin kummassakin päässä', y:'m', def:3, step:0.5, min:0, max:10, lahde:'oletus: puolella kaltevuudella, TARKISTA RT-kortista'},
+  {ryhma:'Pysäköintitalo'},
+  {k:'ptVayla', t:'Pysäköintitalon ajoväylä', y:'m', def:7, step:0.5, min:5, max:9, lahde:'Helsingin pysäköintilaitosohje 1.0: ajorata 7,0 m; moduuli 5 + 7 + 5 = 17 m (elementtisuunnittelu.fi)', ohje:'Pysäköintitalon moduuli = 2 × paikan pituus + ajoväylä. Pihan ja hallin ajoväylä on erikseen kohdassa Pysäköintiratkaisut.'},
+  {k:'ptKk', t:'Pysäköintitalon kerroskorkeus', y:'m', def:3, step:0.1, min:2.6, max:4, lahde:'elementtisuunnittelu.fi 2,7–3,0 m; Betoni 3/2008 3,0–3,4 m; vapaa korkeus ≥ 2,4 m (Helsinki)', ohje:'Luiskan pituus = kerroskorkeus × rampin kaltevuus (katettu) + siirtymäosa.'},
+  {k:'ptKalt', t:'Kalteva pysäköintitaso enintään (1 : x)', y:'1:x', def:20, step:1, min:10, max:60, lahde:'oletus 1:20 (5 %), elementtisuunnittelu.fi esimerkki 1:40 (2,5 %), TARKISTA', ohje:'Inva-paikat sijoitetaan vaakasuoralle osalle (kaltevuus ≤ 2 %).'},
+  {ryhma:'Rakennukset'},
+  {k:'vali', paikka:'asetus', t:'Rakennusväli vähintään', y:'m', def:8, step:0.5, min:4, max:30, lahde:'oletus'},
+  {k:'kmin', paikka:'asetus', t:'Kerrosluku vähintään', y:'krs', def:4, step:1, min:1, max:12, lahde:'oletus'},
+  {k:'kmax', paikka:'asetus', t:'Kerrosluku enintään', y:'krs', def:8, step:1, min:1, max:16, lahde:'oletus'},
+  {k:'kk', t:'Kerroskorkeus (H-tavoite)', y:'m', def:3, step:0.1, min:2.7, max:4.5, lahde:'oletus', ohje:'Tavoite rakennusväli ≥ H = kerrosluku × kerroskorkeus.'},
+  {k:'lamMin', t:'Lamellin runkosyvyys vähintään', y:'m', def:10, step:0.5, min:6, max:20, lahde:'oletus (brutto)'},
+  {k:'lamMax', t:'Lamellin runkosyvyys enintään', y:'m', def:17, step:0.5, min:8, max:24, lahde:'oletus (brutto)'},
+  {k:'pisMin', t:'Pistetalon syvyys vähintään', y:'m', def:16, step:0.5, min:10, max:30, lahde:'oletus (brutto)'},
+  {k:'pisMax', t:'Pistetalon syvyys enintään', y:'m', def:24, step:0.5, min:12, max:40, lahde:'oletus (brutto)'},
+  {ryhma:'Piha ja pyöräpaikat'},
+  {k:'le', t:'Leikki- ja oleskelualue', y:'m²/as', def:10, step:1, min:0, max:30, lahde:'oletus'},
+  {k:'ppKem', t:'Pyöräpaikka / kerrosala', y:'k-m²/pp', def:30, step:1, min:10, max:100, lahde:'oletus: 1 / 30 k-m²'},
+  {k:'ppAs', t:'Pyöräpaikkoja / asunto vähintään', y:'pp/as', def:2, step:0.5, min:0, max:5, lahde:'oletus'},
+  {ryhma:'Pihatoimintojen mitoitus (arvio)'},
+  {k:'leRT', t:'Leikkialue, RT-suositus vertailuun', y:'m²/100 k-m²', def:10, step:1, min:0, max:30, lahde:'Helsinkiläinen kerrostalopiha 2007 (RT): 10 m² / 100 m² asuinkerrosalaa', ohje:'Näytetään vertailuna kaavan tai oletuksen le-tarpeen (m²/asunto) rinnalla. Ohjeet eivät ole sitovia; sitova arvo on kaavamääräyksissä.'},
+  {k:'jateM2', t:'Jätekatos', y:'m²/as', def:0.75, step:0.05, min:0, max:3, lahde:'Helsinkiläinen kerrostalopiha 2007 (RT): n. 0,75 m²/as, alle 50 m asunnoista, ≥ 15 m leikistä'},
+  {k:'ppPiha', t:'Pyöräpaikoista pihalla', y:'%', def:25, step:5, min:0, max:100, lahde:'oletus: loput sisätiloissa (Helsingin kaavoissa usein ≥ 75 % lukittavassa tilassa)'},
+  {k:'ppM2', t:'Pyöräpaikan tilantarve pihalla', y:'m²/pp', def:1.5, step:0.1, min:0.5, max:3, lahde:'oletus (sis. kulku), TARKISTA'},
+  {k:'porrasL', t:'Porrashuoneväli lamellissa', y:'m', def:25, step:1, min:10, max:60, lahde:'oletus, TARKISTA', ohje:'Porrashuoneiden määrä arvioidaan: lamelli = pituus / väli (ylöspäin), pistetalo = 1.'},
+  {k:'pelM2', t:'Pelastuspaikka / porrashuone', y:'m²', def:72, step:1, min:0, max:150, lahde:'Helsinkiläinen kerrostalopiha 2007: 12 × 6 m; tarve riippuu poistumisratkaisusta (TARKISTA)'},
+  {k:'kuivM2', t:'Kuivaus- ja tomutuspaikka / 60 as', y:'m²', def:43.5, step:0.5, min:0, max:100, lahde:'Helsinkiläinen kerrostalopiha 2007: 5 × 6 m + 4,5 × 3 m (esimerkkitalo 60 as)'},
+];
+const OD={}; for(const r of OLET) if(r.k) OD[r.k]=r;
+const PRESET_NIMI={ak:'Espoo AK', 'ak-kev':'Espoo AK keskitetty', ap12:'Espoo AP/AR I–II', ap34:'Espoo AP/AR III–IV', oma:'oma normi'};
+function oGrp(r){ return r.paikka==='normi'?S.normi:r.paikka==='asetus'?S.asetus:(S.olet=S.olet||{}); }
+function O(k){ const r=OD[k], g=S&&(r.paikka==='normi'?S.normi:r.paikka==='asetus'?S.asetus:S.olet); const v=g&&g[k]; return (v!=null&&isFinite(v))?+v:r.def; }
+// jokaisen arvon lähde näkyviin: lähikaava/muu (S.lahde), normipohja, oletus tai oma
+function oLahde(r){ const L=S.lahde&&S.lahde[r.k]; if(L) return L;
+  if(r.normi){ const p=S.normi.preset||'oma'; return p==='oma'?'oma normi':PRESET_NIMI[p]+' (normitiedosto, TARKISTA)'; }
+  return Math.abs(O(r.k)-r.def)<1e-9 ? r.lahde : `oma (oletus ${String(r.def).replace('.',',')})`; }
 const PRESETS = {ak:{normi:110,kev:0,apmin:0.5}, 'ak-kev':{normi:110,kev:30,apmin:0.4}, ap12:{normi:85,kev:0,apmin:1}, ap34:{normi:70,kev:0,apmin:1}};
-const TYYPIT = {lamelli:'Lamelli', piste:'Pistetalo', piha:'Pihapaikat', kansi:'Pihakansi', ramppi:'Ramppi'};
+const TYYPIT = {lamelli:'Lamelli', piste:'Pistetalo', piha:'Pihapaikat', kansi:'Pihakansi', ramppi:'Ramppi', aprivi:'Autopaikat', ptalo:'Pysäköintitalo'};
 
-let DATA=null, T=null, S=null, sel=null, hist=[], db=null, dl=null, layers={tonttijako:true, rakennusala:true, naapurit:true, mitat:true};
+let DATA=null, T=null, S=null, sel=null, hist=[], db=null, dl=null, layers={tonttijako:true, rakennusala:true, naapurit:true, mitat:true, alla:true};
 
 function toast(t){ const e=$('toast'); e.textContent=t; e.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>e.hidden=true,2600); }
 
@@ -343,8 +428,17 @@ function clip(subject, clipP){ let out=ccw(subject); const C=ccw(clipP);
       if((sp>=0)!==(sq>=0)){ const t=sp/(sp-sq); out.push([P[0]+t*(Q[0]-P[0]), P[1]+t*(Q[1]-P[1])]); } } }
   return out; }
 function isConvex(P){ let s=0; for(let i=0;i<P.length;i++){ const a=P[i],b=P[(i+1)%P.length],c=P[(i+2)%P.length]; const z=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]); if(Math.abs(z)<1e-9) continue; if(s===0) s=Math.sign(z); else if(Math.sign(z)!==s) return false; } return true; }
-function clipArea(P,Q){ if(isConvex(Q)){ const r=clip(P,Q); return r.length>2?area(r):0; } if(isConvex(P)){ const r=clip(Q,P); return r.length>2?area(r):0; } return 0; }
+function clipArea(P,Q){ if(isConvex(Q)){ const r=clip(P,Q); return r.length>2?area(r):0; } if(isConvex(P)){ const r=clip(Q,P); return r.length>2?area(r):0; }
+  // kaksi koveraa monikulmiota (esim. L-talot): leikkaus polygon-clipping-kirjastolla
+  if(typeof polygonClipping!=='undefined'){ try{ const cl=R=>[...R,R[0]]; return polygonClipping.intersection([cl(P)],[cl(Q)]).reduce((z,pg)=>z+area(pg[0])-pg.slice(1).reduce((t,h)=>t+area(h),0),0); }catch(e){} }
+  return 0; }
 const isMass = o => o.tyyppi==='lamelli' || o.tyyppi==='piste';
+// pihakenttä: moduuli 2 × pituus + ajoväylä (kaksi riviä) toistuu syvyyssuunnassa; ylijäämään yksi rivi + ajoväylä, jos mahtuu
+function pihaBands(o){ const D=O('apD'), V=O('vayla'), M2=2*D+V, M1=D+V, n2=Math.floor((o.d+1e-9)/M2), one=(o.d-n2*M2)>=M1-1e-9, used=n2*M2+(one?M1:0), off=-o.d/2+(o.d-used)/2, b=[];
+  if(n2===1 && !one) return [-o.d/2, o.d/2-D];   // yksi moduuli: rivit kentän reunoille, ylijäämä ajoväylään
+  for(let k=0;k<n2;k++){ const v=off+k*M2; b.push(v, v+D+V); } if(one) b.push(off+n2*M2); return b; }
+const pihaRows = o => pihaBands(o).length;
+const pihaCap = o => pihaRows(o)*Math.floor(o.l/O('apL')+1e-9);
 
 // ---------- näkymä ----------
 let VB=null;
@@ -363,32 +457,49 @@ function calc(){
   const n=S.normi, objs=S.objs, A=T.A;
   const masses=objs.filter(isMass), P=o=>rectPts(o);
   const ramps=objs.filter(o=>o.tyyppi==='ramppi'), pihat=objs.filter(o=>o.tyyppi==='piha'), kannet=objs.filter(o=>o.tyyppi==='kansi');
-  let kem=0, foot=0; const kemM={};
-  for(const m of masses){ const a=m.l*m.d; foot+=a; let rIn=0; for(const r of ramps) rIn+=clipArea(P(r),P(m));
-    kemM[m.id]=a*(m.krs-1+m.ylin)-rIn; kem+=kemM[m.id]; }
-  const as=rnd(kem*n.hak/n.koko);
-  const tarve=Math.max(rnd(kem/n.normi*(1-n.kev/100)), rnd(n.apmin*as));
-  const inva=Math.ceil(tarve/30), pp=Math.max(Math.ceil(kem/30), 2*as);
-  let apPiha=0, pihaAla=0; for(const o of pihat){ const rows=o.d>=16?2:o.d>=11?1:0; apPiha+=rows*Math.floor(o.l/2.5); pihaAla+=o.l*o.d; }
-  let apHalli=0; for(const m of masses) if(m.halli){ let rIn=0; for(const r of ramps) rIn+=clipArea(P(r),P(m)); apHalli+=Math.floor((m.l*Math.max(m.d,m.hlev||m.d)-rIn)/HALLI_M2); }
-  let apKansi=0, kansiAla=0; for(const k of kannet){ let a=area(P(k)); for(const m of masses) a-=clipArea(P(m),P(k)); a=Math.max(0,a); kansiAla+=a; apKansi+=Math.floor(a/KANSI_M2); }
+  // mitat ovat bruttoa: bruttoala = pohja-ala × kerrokset − sisäramppi; kerrosala = brutto × kerroin
+  const kerroin=O('kerroin'); let kem=0, bru=0, foot=0; const kemM={}, bruM={};
+  for(const m of masses){ const a=massFoot(m); foot+=a; let rIn=0; for(const r of ramps) rIn+=clipArea(P(r),P(m));
+    bruM[m.id]=a*(m.krs-1+m.ylin)-rIn; bru+=bruM[m.id]; kemM[m.id]=bruM[m.id]*kerroin; kem+=kemM[m.id]; }
+  const as=rnd(kem*O('hak')/O('koko'));
+  const tarve=Math.max(rnd(kem/O('normi')*(1-O('kev')/100)), rnd(O('apmin')*as));
+  const inva=Math.ceil(tarve/O('invaPer')), pp=Math.max(Math.ceil(kem/O('ppKem')), Math.ceil(O('ppAs')*as));
+  let apPiha=0, pihaAla=0; for(const o of pihat){ apPiha+=pihaCap(o); pihaAla+=o.l*o.d; }
+  // halli talon alla ja pihakannen alla: piirretyt paikat (vaihe 2); vanha m²/ap-arvio vertailuun
+  const alla={}; let apHalli=0, apHalliArvio=0; for(const m of masses) if(m.halli){ const L=hallLayout(m,objs), k=tasoja(m); alla[m.id]={...L, nTaso:L.n, tasot:k, n:L.n*k}; apHalli+=L.n*k; apHalliArvio+=hallArvio(m,ramps)*k; }
+  // käsin lisätyt autopaikkarivit (maan päällä tai kannen/hallin alla)
+  const rivit=objs.filter(o=>o.tyyppi==='aprivi'); let apRivi=0, apRiviMaa=0, riviAla=0, invaTarj=0; for(const o of rivit){ const c=apCap(o); apRivi+=c; if(o.inva) invaTarj+=c; if(o.taso!=='alla'){ apRiviMaa+=c; riviAla+=o.l*o.d; } }
+  let apKansi=0, apKansiArvio=0, kansiAla=0; for(const k of kannet){ let a=area(P(k)); for(const m of masses) a-=clipArea(P(m),P(k)); a=Math.max(0,a); kansiAla+=a;
+    const L=deckLayout(k,masses,objs), t=tasoja(k); alla[k.id]={...L, nTaso:L.n, tasot:t, n:L.n*t}; apKansi+=L.n*t; apKansiArvio+=deckArvio(k,masses)*t; }
+  // pysäköintitalot: paikat kaikilla tasoilla, pohja vähentää pihaa
+  const ptalot=objs.filter(o=>o.tyyppi==='ptalo'), pt={}; let apPt=0, ptAla=0; for(const o of ptalot){ const I=ptInfo(o); pt[o.id]=I; apPt+=I.n; ptAla+=I.ala; }
   let rampUlko=0; for(const r of ramps){ let a=r.l*r.d; for(const m of masses) a-=clipArea(P(r),P(m)); rampUlko+=Math.max(0,a); }
-  const tarj=apPiha+apHalli+apKansi, piha=A-foot-pihaAla-rampUlko, le=10*as;
+  const tarj=apPiha+apHalli+apKansi+apRivi+apPt, piha=A-foot-pihaAla-riviAla-rampUlko-ptAla, le=O('le')*as;
   // tarkistukset
   const K=T.kortteli, bad=new Set(); let rmin=Infinity;
-  for(const m of masses){ const Q=P(m); let w=Infinity;
+  const bld=[...masses,...ptalot], hgt=o=>o.tyyppi==='ptalo'?ptTasot(o)*O('ptKk'):o.krs*O('kk');
+  for(const m of bld){ const Q=P(m); let w=Infinity;
     for(let e=0;e<K.length;e++) w=Math.min(w, polyDist(Q,[K[e],K[(e+1)%K.length]])-(T.sb[T.reunat[e]]??4));
     if(!Q.every(p=>inside(p,K))) w=Math.min(w,-1); if(w<-1e-6) bad.add(m.id); rmin=Math.min(rmin,w); }
   let vmin=Infinity; const pairs=[];
-  for(let i=0;i<masses.length;i++) for(let j=i+1;j<masses.length;j++){ const d=polyDist(P(masses[i]),P(masses[j])); vmin=Math.min(vmin,d);
-    pairs.push([masses[i].id,masses[j].id,d,Math.max(masses[i].krs,masses[j].krs)*3]); if(d<S.asetus.vali-1e-6){bad.add(masses[i].id);bad.add(masses[j].id);} }
+  for(let i=0;i<bld.length;i++) for(let j=i+1;j<bld.length;j++){ const d=polyDist(P(bld[i]),P(bld[j])); vmin=Math.min(vmin,d);
+    pairs.push([bld[i].id,bld[j].id,d,Math.max(hgt(bld[i]),hgt(bld[j]))]); if(d<O('vali')-1e-6){bad.add(bld[i].id);bad.add(bld[j].id);} }
   let parkOk=true; for(const o of [...pihat]){ const Q=P(o); if(!Q.every(p=>inside(p,K))) {parkOk=false; bad.add(o.id);} for(const m of masses) if(clipArea(Q,P(m))>0.5){ parkOk=false; bad.add(o.id);} }
+  for(const o of rivit){ const Q=P(o), c=[o.cx,o.cy];
+    if(o.taso==='alla'){ const kat=kannet.some(k=>inside(c,P(k))) || masses.some(m=>m.halli && inside(c,hallRect(m))); if(!kat){ parkOk=false; bad.add(o.id); } }
+    else { if(!Q.every(p=>inside(p,K))){ parkOk=false; bad.add(o.id); } for(const m of masses) if(clipArea(Q,P(m))>0.5){ parkOk=false; bad.add(o.id); } }
+    for(const r of ramps) if(clipArea(Q,P(r))>0.5){ parkOk=false; bad.add(o.id); } }
   for(const r of ramps){ const Q=P(r); let ins=0; for(const m of masses) ins+=clipArea(Q,P(m)); const a=r.l*r.d; if(ins>0.5 && ins<a-0.5){ parkOk=false; bad.add(r.id);} if(!Q.every(p=>inside(p,K))){ parkOk=false; bad.add(r.id);} }
-  const tarvRamp = masses.some(m=>m.halli) || kannet.length>0;
-  const rampOk = !tarvRamp || ramps.some(r=>r.l>=RAMP_MIN-1e-6);
-  const syvOk = masses.every(m=> m.tyyppi==='piste' ? (m.d>=16 && m.d<=24) : (m.d>=10 && m.d<=17));
-  const kkOk = masses.every(m=>m.krs>=S.asetus.kmin && m.krs<=S.asetus.kmax && m.ylin>=0.5 && m.ylin<=1);
-  return {kem,kemM,e:kem/A,foot,as,tarve,inva,pp,apPiha,apHalli,apKansi,tarj,pihaAla,kansiAla,rampUlko,piha,le,rmin:masses.length?rmin:0,vmin:masses.length>1?vmin:0,pairs,bad,parkOk,tarvRamp,rampOk,syvOk,kkOk,masses};
+  for(const o of ptalot){ if(!pt[o.id].ok) bad.add(o.id); const Q=P(o); if(!Q.every(p=>inside(p,K))){ parkOk=false; bad.add(o.id); }
+    for(const r of [...pihat,...ramps,...rivit.filter(x=>x.taso!=='alla')]) if(clipArea(Q,P(r))>0.5){ parkOk=false; bad.add(o.id); } }
+  const tarvRamp = masses.some(m=>m.halli && !m.hrinne) || kannet.some(k=>!k.hrinne);   // rinneratkaisu: sisäänajo maan tasosta, ei ramppia
+  // rampin lasku: sisäramppi (kokonaan talon sisällä) on katettu
+  const rampit=ramps.map(r=>{ const sis=masses.some(m=>clipArea(P(r),P(m))>r.l*r.d-0.5), rr=sis?{...r,katettu:true}:r, x=rampX(rr), k=rampK(rr);
+    return {id:r.id, l:r.l, h:rampH(rr), x, k, ok:x>=k-1e-6, tarve:rampNeed(rr.katettu!==false, rampH(rr))}; });
+  const rampOk = !tarvRamp || rampit.some(r=>r.ok);
+  const syvOk = masses.every(m=>{ const d=m.poly?polyDepth(m):m.d; return m.tyyppi==='piste' ? (d>=O('pisMin')-1e-9 && d<=O('pisMax')+1e-9) : (d>=O('lamMin')-1e-9 && d<=O('lamMax')+1e-9); });   // vapaamuodolle runkosyvyys arvioidaan
+  const kkOk = masses.every(m=>m.krs>=O('kmin') && m.krs<=O('kmax') && m.ylin>=0.5 && m.ylin<=1);
+  return {apPt,pt,ptAla,nBld:bld.length,kem,kemM,bru,bruM,kerroin,e:kem/A,foot,as,tarve,inva,pp,apPiha,apHalli,apKansi,tarj,pihaAla,kansiAla,rampUlko,piha,le,alla,apHalliArvio,apKansiArvio,apRivi,apRiviMaa,riviAla,invaTarj,rampit,rmin:bld.length?rmin:0,vmin:bld.length>1?vmin:0,pairs,bad,parkOk,tarvRamp,rampOk,syvOk,kkOk,masses};
 }
 
 // ---------- piirto ----------
@@ -404,23 +515,27 @@ function render(){
   h+=`<polygon points="${pts(T.kortteli)}" fill="var(--ak)" fill-opacity="${bo?0.15:1}" data-bg="1"/>`;
   if(layers.tonttijako) for(const k in T.tontit) h+=`<polygon points="${pts(T.tontit[k])}" fill="none" stroke="var(--ink)" stroke-width="${sw*.7}" stroke-dasharray="${sw*8} ${sw*3} ${sw*2} ${sw*3}" opacity=".5" pointer-events="none"/>`;
   if(layers.rakennusala) h+=raLine(sw);
+  if(typeof korSvg==='function') h+=korSvg(sw);
   if(T.sisaanajo && T.sisaanajo.length) h+=`<polygon points="${pts(T.sisaanajo)}" fill="var(--park)" stroke="var(--muted)" stroke-width="${sw*.5}" pointer-events="none"/>`;
   if(!WM.top) h+=wmsImgs('over');
-  const order={kansi:0,piha:1,ramppi:2,lamelli:3,piste:3};
-  const objs=[...S.objs].sort((a,b)=>order[a.tyyppi]-order[b.tyyppi]);
+  const order={kansi:0,piha:1,aprivi:1.5,ptalo:2.5,lamelli:3,piste:3,ramppi:4};   // ramppi talon päälle, jotta sisäramppi näkyy; maanalaiset rivit talojen päälle
+  const ord=o=>o.tyyppi==='aprivi'&&o.taso==='alla'?3.5:order[o.tyyppi], objs=[...S.objs].sort((a,b)=>ord(a)-ord(b));
   for(const o of objs){ const Q=rectPts(o), isSel=sel===o.id, b=R.bad.has(o.id);
     const st = isSel ? `stroke="var(--sel)" stroke-width="${sw*2.4}"` : b ? `stroke="var(--bad)" stroke-width="${sw*2}"` : '';
-    if(o.tyyppi==='kansi') h+=`<polygon points="${pts(Q)}" fill="var(--kansi)" fill-opacity=".14" ${st||`stroke="var(--kansi)" stroke-width="${sw*1.4}"`} stroke-dasharray="${sw*8} ${sw*3}" data-id="${o.id}"/>`;
+    if(o.tyyppi==='aprivi') h+=apSvg(o,sw,isSel,b);
+    else if(o.tyyppi==='ptalo') h+=ptSvg(o,R.pt[o.id],sw,isSel,b);
+    else if(o.tyyppi==='kansi') h+=`<polygon points="${pts(Q)}" fill="var(--kansi)" fill-opacity=".14" ${st||`stroke="var(--kansi)" stroke-width="${sw*1.4}"`} stroke-dasharray="${sw*8} ${sw*3}" data-id="${o.id}"/>`;
     else if(o.tyyppi==='piha'){ h+=`<polygon points="${pts(Q)}" fill="var(--park)" ${st||`stroke="var(--muted)" stroke-width="${sw*.6}"`} data-id="${o.id}"/>`; h+=stalls(o,sw); }
     else if(o.tyyppi==='ramppi') h+=`<polygon points="${pts(Q)}" fill="var(--ramp)" opacity=".85" ${st} data-id="${o.id}"/>`;
     else { h+=`<polygon points="${pts(Q)}" fill="${o.tyyppi==='piste'?'var(--piste)':'var(--mass)'}" opacity=".9" ${st||`stroke="var(--mass-ink)" stroke-width="${sw*.6}"`} data-id="${o.id}"/>`;
-      if(o.ylin<0.999) h+=`<polygon points="${pts(rectPts({...o,l:o.l*o.ylin}))}" fill="none" stroke="var(--mass-ink)" stroke-width="${sw*.8}" stroke-dasharray="${sw*2} ${sw*3}" pointer-events="none"/>`;
+      if(o.ylin<0.999 && !o.poly) h+=`<polygon points="${pts(rectPts({...o,l:o.l*o.ylin}))}" fill="none" stroke="var(--mass-ink)" stroke-width="${sw*.8}" stroke-dasharray="${sw*2} ${sw*3}" pointer-events="none"/>`;
       if(o.halli) h+=`<polygon points="${pts(rectPts({...o,d:Math.max(o.d,o.hlev||o.d)}))}" fill="none" stroke="var(--kansi)" stroke-width="${sw*1.6}" stroke-dasharray="${sw*8} ${sw*3}" pointer-events="none"/>`; }
     // tekstit
     const c=sv([o.cx,o.cy]); let ang=-(o.a+T.ang); ang=((ang+90)%180+180)%180-90;
-    const lab = isMass(o) ? `${o.id} ${ROM[o.krs]||o.krs}${o.ylin<0.999?'*':''} · ${rnd((R.kemM[o.id]||0)/10)*10}` : o.tyyppi==='piha' ? `p ${(o.d>=16?2:o.d>=11?1:0)*Math.floor(o.l/2.5)} ap` : o.tyyppi==='kansi' ? `kansi ${Math.floor(Math.max(0,area(Q)-R.masses.reduce((s,m)=>s+clipArea(rectPts(m),Q),0))/KANSI_M2)} ap` : `ramppi ${fi(o.l,0)} m`;
-    if(layers.mitat || isMass(o)) h+=`<text x="${c[0]}" y="${c[1]}" font-size="${sw*(isMass(o)?13:11)}" font-weight="${isMass(o)?700:600}" text-anchor="middle" dominant-baseline="middle" fill="${isMass(o)?'var(--mass-ink)':o.tyyppi==='kansi'?'var(--kansi)':'var(--ink)'}" transform="rotate(${ang} ${c[0]} ${c[1]})" pointer-events="none">${lab}</text>`;
+    const lab = isMass(o) ? `${o.id} ${ROM[o.krs]||o.krs}${o.ylin<0.999?'*':''} · ${rnd((R.kemM[o.id]||0)/10)*10}` : o.tyyppi==='piha' ? `p ${pihaCap(o)} ap` : o.tyyppi==='kansi' ? `kansi ${R.alla[o.id]?R.alla[o.id].n:0} ap` : o.tyyppi==='aprivi' ? `${apCap(o)} ap${o.inva?' inva':''}` : o.tyyppi==='ptalo' ? `${o.id} ${ROM[R.pt[o.id].krs]||R.pt[o.id].krs}${o.katto?'+k':''} · ${R.pt[o.id].n} ap` : `ramppi ${fi(o.l,0)} m (−${fi(rampH(o),1)} m, ${xTxt(rampX(o))})`;
+    if(layers.mitat || isMass(o)) h+=`<text x="${c[0]}" y="${c[1]}" font-size="${sw*(isMass(o)?13:11)}" font-weight="${isMass(o)?700:600}" text-anchor="middle" dominant-baseline="middle" fill="${isMass(o)?'var(--mass-ink)':o.tyyppi==='kansi'||o.tyyppi==='ptalo'||(o.tyyppi==='aprivi'&&o.taso==='alla')?'var(--kansi)':'var(--ink)'}" transform="rotate(${ang} ${c[0]} ${c[1]})" pointer-events="none">${lab}</text>`;
   }
+  h+=allaSvg(R,sw);
   if(WM.top) h+=wmsImgs('over');
   h+=meluFacades(sw);
   h+=`<polygon points="${pts(T.kortteli)}" fill="none" stroke="var(--ink)" stroke-width="${sw*2.2}" pointer-events="none"/>`;
@@ -433,7 +548,7 @@ function render(){
       h+=hp('d+',[o.cx+uy[0]*Dd,o.cy+uy[1]*Dd]); h+=hp('d-',[o.cx-uy[0]*Dd,o.cy-uy[1]*Dd]);
       const rp=[o.cx+ux[0]*(L+6),o.cy+ux[1]*(L+6)], q1=sv([o.cx+ux[0]*L,o.cy+ux[1]*L]), q2=sv(rp);
       h+=`<line x1="${q1[0]}" y1="${q1[1]}" x2="${q2[0]}" y2="${q2[1]}" stroke="var(--sel)" stroke-width="${sw*1.2}" pointer-events="none"/>`+hp('rot',rp,'c'); }
-    else { const P=rectPts(o), xs=P.map(p=>p[0]); const far=P[xs.indexOf(Math.max(...xs))]; h+=hp('rot',[far[0]+6,far[1]],'c'); } }
+    else { const P=rectPts(o), xs=P.map(p=>p[0]); const far=P[xs.indexOf(Math.max(...xs))]; h+=(o.spine?spineHandles(o,sw):polyHandles(o,sw))+hp('rot',[far[0]+6,far[1]],'c'); } }
   // pohjoisnuoli + mittajana (näkymän koordinaateissa)
   const x0=VB[0]+VB[2]*0.05, y0=VB[1]+VB[3]*0.05, a=VB[2]*0.06;
   h+=`<path d="M${x0} ${y0+a} L${x0} ${y0} M${x0-a*.2} ${y0+a*.28} L${x0} ${y0} L${x0+a*.2} ${y0+a*.28}" stroke="var(--ink)" stroke-width="${sw*1.6}" fill="none" pointer-events="none"/><text x="${x0}" y="${y0-a*.25}" font-size="${a*.4}" font-weight="700" text-anchor="middle" fill="var(--ink)" pointer-events="none">N</text>`;
@@ -446,6 +561,8 @@ function render(){
 function niceLen(x){ const c=[5,10,20,25,50,100,200,500]; return c.reduce((b,v)=>Math.abs(v-x)<Math.abs(b-x)?v:b,c[0]); }
 let raCache=null;
 function raLine(sw){ // rakennusala: kortteliraja siirrettynä reunakohtaisesti sisään (likiarvo piirtoon)
+  return `<polygon points="${pts(raPoly())}" fill="none" stroke="var(--ink)" stroke-width="${sw*.8}" stroke-dasharray="${sw*5} ${sw*3}" opacity=".7" pointer-events="none"/>`; }
+function raPoly(){ // rakennusalan likiarvo paikallisessa kehyksessä (myös massoittelugeneraattorille)
   const K=T.kortteli, n=K.length, lines=[];
   for(let i=0;i<n;i++){ const a=K[i], b=K[(i+1)%n], dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy); let nx=-dy/L, ny=dx/L;
     const m=[(a[0]+b[0])/2+nx*0.5,(a[1]+b[1])/2+ny*0.5]; if(!inside(m,K)){ nx=-nx; ny=-ny; }
@@ -454,78 +571,114 @@ function raLine(sw){ // rakennusala: kortteliraja siirrettynä reunakohtaisesti 
     const d=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]);
     if(Math.abs(d)<1e-6){ P.push(p3); continue; }
     const t=((p1[0]-p3[0])*(p3[1]-p4[1])-(p1[1]-p3[1])*(p3[0]-p4[0]))/d; P.push([p1[0]+t*(p2[0]-p1[0]), p1[1]+t*(p2[1]-p1[1])]); }
-  return `<polygon points="${pts(P)}" fill="none" stroke="var(--ink)" stroke-width="${sw*.8}" stroke-dasharray="${sw*5} ${sw*3}" opacity=".7" pointer-events="none"/>`; }
-function stalls(o,sw){ const rows=o.d>=16?2:o.d>=11?1:0, n=Math.floor(o.l/2.5); if(!rows||n<1) return ''; let h='';
+  return P; }
+function stalls(o,sw){ const W=O('apL'), D=O('apD'), rows=pihaRows(o), n=Math.floor(o.l/W+1e-9); if(!rows||n<1) return ''; let h='';
   const t=o.a*Math.PI/180, ux=[Math.cos(t),Math.sin(t)], uy=[-Math.sin(t),Math.cos(t)];
-  const x0=-o.l/2+(o.l-n*2.5)/2, bands = rows===2 ? [-o.d/2, o.d/2-5] : [-o.d/2];
-  for(const yb of bands) for(let i=0;i<n;i++){ const cx=x0+i*2.5+1.25, cy=yb+2.5;
-    const C=[o.cx+ux[0]*cx+uy[0]*cy, o.cy+ux[1]*cx+uy[1]*cy]; h+=`<polygon points="${pts(rectPts({cx:C[0],cy:C[1],l:2.5,d:5,a:o.a}))}" fill="var(--stall)" stroke="var(--muted)" stroke-width="${sw*.4}" pointer-events="none"/>`; }
+  const x0=-o.l/2+(o.l-n*W)/2, bands = pihaBands(o);
+  for(const yb of bands) for(let i=0;i<n;i++){ const cx=x0+i*W+W/2, cy=yb+D/2;
+    const C=[o.cx+ux[0]*cx+uy[0]*cy, o.cy+ux[1]*cx+uy[1]*cy]; h+=`<polygon points="${pts(rectPts({cx:C[0],cy:C[1],l:W,d:D,a:o.a}))}" fill="var(--stall)" stroke="var(--muted)" stroke-width="${sw*.4}" pointer-events="none"/>`; }
   return h; }
 
 function show(R){
-  $('k-kem').textContent=fmt(R.kem); $('k-e').textContent=fi(R.e); $('k-as').textContent='≈ '+R.as;
+  $('k-kem').textContent=fmt(R.kem); if($('k-bru')) $('k-bru').textContent=`(brutto ${fmt(R.bru)})`; $('k-e').textContent=fi(R.e); $('k-as').textContent='≈ '+R.as;
   $('k-ap').textContent=`${R.tarj} / ${R.tarve}`; $('k-piha').textContent=fmt(R.piha); $('k-pihas').textContent=`(kannella ${fmt(R.kansiAla)}, le-tarve ${fmt(R.le)})`; $('k-pp').textContent=fmt(R.pp);
   $('k-pk').textContent = R.kem>0 ? fi(R.piha/R.kem) : '–'; $('k-pas').textContent = R.as>0 ? fmt(R.piha/R.as) : '–';
-  const C=[
-    ['Massat korttelissa ja rakennusalalla', R.rmin>=-1e-6, R.masses.length?'vara '+fi(R.rmin,1)+' m':'–'],
-    [`Rakennusväli ≥ ${fi(S.asetus.vali,1)} m`, R.masses.length<2 || R.vmin>=S.asetus.vali-1e-6, R.masses.length>1?'min '+fi(R.vmin,1)+' m':'–'],
-    ['Pysäköinti ei päällekkäin talojen kanssa', R.parkOk, ''],
-    ['Autopaikat riittävät', R.tarj>=R.tarve, `piha ${R.apPiha} + halli ${R.apHalli} + kansi ${R.apKansi}`],
-    ['Ramppi halliin / kannen alle (≥ 27 m)', R.rampOk, R.tarvRamp?(R.rampOk?'ok':'puuttuu tai liian lyhyt'):'ei tarvita'],
-    ['Piha ≥ le-tarve (10 m²/as)', R.piha>=R.le, `${fmt(R.piha)} / ${fmt(R.le)} m²`],
-    [`Kerrosluku ${ROM[S.asetus.kmin]}–${ROM[S.asetus.kmax]}, runkosyvyys`, R.kkOk && R.syvOk, 'lamelli 10–17, piste 16–24 m'],
-    ['Rakennusväli ≥ H (tavoite)', R.pairs.every(p=>p[2]>=p[3]), R.pairs.filter(p=>p[2]<p[3]).map(p=>`${p[0]}–${p[1]} ${p[2].toFixed(0)}/${p[3]}`).join(', ')||'kaikki'],
-  ];
-  $('checks').innerHTML=C.map(([a,ok,v])=>`<li><span class="${ok?'ok':'bad'}">${ok?'✔':'✘'}</span><span>${a}</span><em>${v}</em></li>`).join('');
-  objList(); selPanel(R); cmpTable(R);
+  $('checks').innerHTML=checkList(R).map(([a,ok,v])=>`<li><span class="${ok?'ok':'bad'}">${ok?'✔':'✘'}</span><span>${a}</span><em>${v}</em></li>`).join('');
+  objList(); selPanel(R); cmpTable(R); if(typeof genRaportti==='function') genRaportti(); if(typeof pihaErittely==='function') pihaErittely(R); if(typeof korPanel==='function') korPanel();
 }
-function objList(){ $('objlist').innerHTML=S.objs.map(o=>`<button type="button" data-o="${o.id}" aria-pressed="${sel===o.id}"><b>${o.id} · ${TYYPIT[o.tyyppi]}</b><span>${isMass(o)?`${ROM[o.krs]}${o.ylin<0.999?'*':''} · ${fi(o.l,0)}×${fi(o.d,1)} m${o.halli?' · halli':''}`:o.poly?'oma muoto':`${fi(o.l,0)}×${fi(o.d,1)} m`}</span></button>`).join(''); }
+// tarkistukset: [teksti, ok, tarkenne] – sama lista näkyy Tarkistus-välilehdellä ja PDF:ssä
+function checkList(R){ return [
+    ['Massat korttelissa ja rakennusalalla', R.rmin>=-1e-6, R.nBld?'vara '+fi(R.rmin,1)+' m':'–'],
+    [`Rakennusväli ≥ ${fi(O('vali'),1)} m`, R.nBld<2 || R.vmin>=O('vali')-1e-6, R.nBld>1?'min '+fi(R.vmin,1)+' m':'–'],
+    ['Pysäköinti ei päällekkäin talojen kanssa', R.parkOk, ''],
+    ['Autopaikat riittävät', R.tarj>=R.tarve, `piha ${R.apPiha} + halli ${R.apHalli} + kansi ${R.apKansi}`+(R.apRivi?` + rivit ${R.apRivi}`:'')+(R.apPt?` + pysäköintitalo ${R.apPt}`:'')+((R.apHalli||R.apKansi)?` (m²/ap-arvio: halli ${R.apHalliArvio}, kansi ${R.apKansiArvio})`:'')],
+    ...(S.objs.some(o=>o.tyyppi==='aprivi')?[[`Inva-paikat (1 / ${fi(O('invaPer'),0)} ap)`, R.invaTarj>=R.inva, `${R.invaTarj} / ${R.inva} merkitty`]]:[]),
+    [`Ramppi halliin / kannen alle (kaltevuus enintään katettu ${xTxt(O('rampKat'))}, kattamaton ${xTxt(O('rampUlko'))})`, R.rampOk, R.tarvRamp?(R.rampit.length?R.rampit.map(r=>`${r.id} ${fi(r.l,0)} m, −${fi(r.h,1)} m → ${xTxt(r.x)}${r.ok?'':` liian jyrkkä (sallittu ${xTxt(r.k)}), tarvitaan ≥ ${fi(r.tarve,1)} m`}`).join('; '):'puuttuu'):'ei tarvita'],
+    ...Object.entries(R.pt).map(([id,I])=>[`${id}: pysäköintitalon luiskat ja mitat (${PT_LUISKA[I.lu].split(' (')[0].toLowerCase()})`, I.ok, I.warn.length?I.warn.join('; '):`${I.nTaso} ap/taso × ${I.tasot}, ${fi(I.m2ap,1)} m²/ap`]),
+    ...Object.entries(R.pt).map(([id,I])=>[`${id}: kerroksen ala ≤ 4 500 m² (avoin autosuoja P1, ilman sprinkleriä, TARKISTA)`, I.ala<=4500+1e-6, `${fmt(I.ala)} m²`]),
+    ...(typeof rinneRivit==='function'?rinneRivit(R):[]),
+    ...(typeof pihaTarve==='function'?[(()=>{ const P=pihaTarve(R); return ['Pihatoiminnot mahtuvat pihalle (arvio)', R.piha>=P.yht, `${fmt(P.yht)} / ${fmt(R.piha)} m²`]; })()]:[]),
+    [`Piha ≥ le-tarve (${fi(O('le'),0)} m²/as)`, R.piha>=R.le, `${fmt(R.piha)} / ${fmt(R.le)} m²`],
+    [`Kerrosluku ${ROM[O('kmin')]}–${ROM[O('kmax')]}, runkosyvyys (brutto)`, R.kkOk && R.syvOk, `lamelli ${fi(O('lamMin'),1)}–${fi(O('lamMax'),1)}, piste ${fi(O('pisMin'),1)}–${fi(O('pisMax'),1)} m`],
+    ['Rakennusväli ≥ H (tavoite)', R.pairs.every(p=>p[2]>=p[3]), R.pairs.filter(p=>p[2]<p[3]).map(p=>`${p[0]}–${p[1]} ${p[2].toFixed(0)}/${p[3]}`).join(', ')||'kaikki'],
+  ]; }
+function objList(){ $('objlist').innerHTML=S.objs.map(o=>`<button type="button" data-o="${o.id}" aria-pressed="${sel===o.id}"><b>${o.id} · ${TYYPIT[o.tyyppi]}</b><span>${o.tyyppi==='ptalo'?`${fi(o.l,0)}×${fi(o.d,1)} m · ${o.krs} krs${o.katto?' + katto':''} · ${ptCap(o)} ap`:o.tyyppi==='aprivi'?`${apCap(o)} ap · ${o.kulma}° · ${o.taso==='alla'?'alla':'maa'}`:isMass(o)?`${ROM[o.krs]}${o.ylin<0.999?'*':''} · ${o.spine?`taitettu ${fi(o.l,0)}×${fi(o.d,1)} m`:o.poly?'oma muoto':`${fi(o.l,0)}×${fi(o.d,1)} m`}${o.halli?` · halli${tasoja(o)>1?' 2 tasoa':''}${o.hrinne?' rinne':''}`:''}`:o.poly?'oma muoto':`${fi(o.l,0)}×${fi(o.d,1)} m`}</span></button>`).join(''); }
 function selPanel(R){ const o=S.objs.find(x=>x.id===sel), el=$('sel');
   if(!o){ if(!el.dataset.empty){ el.innerHTML='<p class="hint">Valitse kohde kartalta tai listasta. Raahaa siirtääksesi, pyöritä ympyräkahvasta, muuta kokoa neliökahvoista. Nuolinäppäimet siirtävät 0,5 m, Delete poistaa.</p>'; el.dataset.empty='1'; el.dataset.for=''; } return; }
   if(el.dataset.for===o.id && document.activeElement && el.contains(document.activeElement)) { updVals(o,R); return; }
-  el.dataset.empty=''; el.dataset.for=o.id;
+  if(el.dataset.for!==o.id) selV=null; el.dataset.empty=''; el.dataset.for=o.id;
   const f=(k,lab,step,min,max)=>`<label>${lab}<input type="number" data-f="${k}" step="${step}" ${min!=null?`min="${min}"`:''} ${max!=null?`max="${max}"`:''}></label>`;
   let h=`<div class="fields"><label class="wide">Tunnus<input type="text" data-f="id"></label>`;
-  if(!o.poly) h+=f('l', o.tyyppi==='ramppi'?'Pituus m':'Pituus m',0.5,2,300)+f('d','Syvyys / leveys m',0.5,2,200);
+  const sl=(k,lab,opts)=>`<label>${lab}<select data-f="${k}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`, cb=(k,lab)=>`<label class="chk wide"><input type="checkbox" data-f="${k}"> ${lab}</label>`;
+  if(o.tyyppi==='aprivi') h+=f('n','Paikkoja rivissä',1,1,200)+sl('rivit','Rivit',[[1,'1 rivi'],[2,'2 riviä']])+sl('kulma','Kulma',[[90,'90°'],[60,'60°'],[45,'45°']])+sl('taso','Taso',[['maa','maan päällä'],['alla','kannen / hallin alla']])+cb('vaylaOn','Ajoväylä mukaan rivin viereen')+cb('inva',`Inva-paikat (leveys ${fi(O('invaL'),1)} m)`);
+  else if(!o.poly) h+=f('l', isMass(o)?'Pituus m (brutto)':'Pituus m',0.5,2,300)+f('d',isMass(o)?'Runkosyvyys m (brutto)':'Syvyys / leveys m',0.5,2,200);
+  if(o.tyyppi==='ramppi') h+=`<label>Laskee m (tyhjä = ${fi(O('korkeus'),1)})<input type="number" data-f="h" step="0.1" min="0.5" max="15" placeholder="${fi(O('korkeus'),1)}"></label>`+cb('katettu','Katettu ramppi (sisäramppi aina)');
   h+=f('a','Kulma °',1,-360,360);
-  if(isMass(o)) h+=f('krs','Kerrosluku',1,1,16)+f('ylin','Ylin kerros (0,5–1)',0.05,0.5,1)+`<label class="chk wide"><input type="checkbox" data-f="halli"> Autohalli talon alla (30 m²/ap)</label>`+f('hlev','Hallin leveys m',0.5,0,40);
-  if(o.tyyppi==='piha') h+=`<p class="hint wide" style="grid-column:1/-1">Syvyys 16 m = kaksi ruuturiviä ajoväylän molemmin puolin, 11 m = yksi rivi.</p>`;
-  const canFit = o.tyyppi==='piha' || (o.tyyppi==='kansi' && !o.poly);
-  h+=`</div>${canFit?`<div class="row" style="margin-top:8px"><button type="button" class="pri" id="fitpark">Sovita tarpeeseen</button><span class="hint" style="margin:0">Mitoittaa ${o.tyyppi==='piha'?'kentän pituuden':'kannen pituuden'} valitun normin ja nykyisen kerrosalan mukaan.</span></div>`:''}<div class="row" style="margin-top:8px"><button type="button" id="align">Kohdista reunaan</button><button type="button" id="dup">Monista</button><button type="button" class="del" id="delobj">Poista</button></div><p class="hint" id="selinfo"></p>`;
+  const tasoSel=()=>sl('hkrs','Hallin tasot',[[1,'1 taso'],[2,'2 tasoa']])+cb('hrinne','Sisäänajo rinteestä eri korkeuksilta (ei ramppia)');
+  if(isMass(o)) h+=f('krs','Kerrosluku',1,1,16)+f('ylin','Ylin kerros (0,5–1)',0.05,0.5,1)+`<label class="chk wide"><input type="checkbox" data-f="halli"> Autohalli talon alla (paikat piirretään)</label>`+f('hlev','Hallin leveys m',0.5,0,40)+(o.halli?tasoSel():'');
+  if(o.tyyppi==='kansi') h+=tasoSel();
+  if(o.tyyppi==='ptalo') h+=f('krs','Katetut kerrokset',1,1,10)+sl('luiska','Luiska',Object.entries(PT_LUISKA))+cb('katto','Kattotaso myös pysäköintiin')+`<p class="hint wide" style="grid-column:1/-1;margin:0">Leveys ${fi(2*(2*O('apD')+O('ptVayla')),0)} m = kaksi moduulia (${fi(O('apD'),1)} + ${fi(O('ptVayla'),1)} + ${fi(O('apD'),1)} m). Keskiluiska, puolikerrosratkaisu ja kalteva taso tarvitsevat vähintään kaksi moduulia.</p>`;
+  if(o.tyyppi==='piha') h+=`<p class="hint wide" style="grid-column:1/-1">Syvyys ${fi(2*O('apD')+O('vayla'),1)} m = kaksi ruuturiviä ajoväylän molemmin puolin, ${fi(O('apD')+O('vayla'),1)} m = yksi rivi; leveämpi kenttä saa lisää rivejä (esim. ${fi(4*O('apD')+2*O('vayla'),0)} m = 4 riviä) (paikka ${fi(O('apL'),1)} × ${fi(O('apD'),1)} m, ajoväylä ${fi(O('vayla'),1)} m).</p>`;
+  const canFit = o.tyyppi==='piha' || o.tyyppi==='ptalo' || (o.tyyppi==='kansi' && !o.poly && o.auto!==false);
+  const canIrrota = (o.tyyppi==='kansi' || (isMass(o) && o.halli));
+  if(isMass(o) || o.tyyppi==='kansi'){ const muut=S.objs.filter(x=>isMass(x)&&x!==o);
+    if(o.spine) h+=f('d','Runkosyvyys m (brutto)',0.5,2,40)+o.spine.slice(1,-1).map((_,j)=>f('viiste_'+(j+1),`Kulman ${j+1} viiste m`,0.5,0,60)).join('')+`<p class="hint wide" style="grid-column:1/-1;margin:0">Taitettu lamelli: leveys pysyy samana. Vedä kulman vinoneliöstä sisäänpäin, niin kulma viistyy (0,5 m välein, Shift = vapaasti); päätyjen neliöistä siipi pitenee tai lyhenee.</p>`;
+    else if(o.tyyppi==='kansi') h+=`<div class="row wide" style="grid-column:1/-1;margin-top:4px">${o.poly?`<button type="button" id="poista-kulma" ${selV==null?'disabled':''}>Poista valittu kulma</button><button type="button" id="suorakaide">Palauta suorakaiteeksi</button>`:`<button type="button" id="muokkaa-kulmia" title="Muuttaa kannen monikulmioksi: kulmia voi siirtää ja lisätä">Muokkaa kulmia</button>`}</div>`;
+    else if(o.poly) h+=`<div class="row wide" style="grid-column:1/-1;margin-top:4px"><button type="button" id="suorakaide">Palauta suorakaiteeksi</button></div>`;
+    if(isMass(o) && muut.length) h+=`<div class="row wide" style="grid-column:1/-1"><select id="yhd-kohde" aria-label="Yhdistettävä talo">${muut.map(x=>`<option value="${esc(x.id)}">${esc(x.id)} (${ROM[x.krs]||x.krs})</option>`).join('')}</select><button type="button" id="yhdista" title="Yhdistää kulmittain kiinni olevat lamellit taitetuksi lamelliksi (esim. L-talo), leveys säilyy">Yhdistä taloon</button></div>`;
+    if(o.poly && !isMass(o)) h+=`<p class="hint wide" style="grid-column:1/-1;margin:0">Vedä neliöistä kulmia (0,5 m välein, Shift = vapaasti), sivujen keskellä olevista ympyröistä syntyy uusi kulma. Kaksoisklikkaus poistaa kulman.</p>`; }
+  if(canIrrota) h+=`<div class="row wide" style="grid-column:1/-1;margin-top:4px">${(o.tyyppi==='kansi'?o.auto:o.hauto)===false?`<button type="button" id="autopaikat">Piirrä paikat taas automaattisesti</button>`:`<button type="button" id="irrota" title="Muuttaa automaattisesti piirretyt paikat autopaikkariveiksi, joita voi siirtää, poistaa ja muokata">Irrota paikat muokattaviksi riveiksi</button>`}</div>`;
+  h+=`</div>${canFit?`<div class="row" style="margin-top:8px"><button type="button" class="pri" id="fitpark">Sovita tarpeeseen</button><span class="hint" style="margin:0">Mitoittaa ${o.tyyppi==='piha'?'kentän pituuden':o.tyyppi==='ptalo'?'pysäköintitalon pituuden':'kannen pituuden'} valitun normin ja nykyisen kerrosalan mukaan.</span></div>`:''}<div class="row" style="margin-top:8px"><button type="button" id="align">Kohdista reunaan</button><button type="button" id="dup">Monista</button><button type="button" class="del" id="delobj">Poista</button></div><p class="hint" id="selinfo"></p>`;
   el.innerHTML=h; updVals(o,R);
   el.querySelectorAll('[data-f]').forEach(inp=>inp.addEventListener('change',e=>{ const k=e.target.dataset.f; snap();
-    if(k==='halli'){ o.halli=e.target.checked; if(o.halli && !o.hlev) o.hlev=Math.max(16,o.d); } else if(k==='id'){ const v=e.target.value.trim(); if(v && !S.objs.some(x=>x!==o&&x.id===v)){ o.id=v; sel=v; } }
-    else { let v=parseFloat(e.target.value.replace(',','.')); if(isNaN(v)) return; if(k==='krs') v=Math.max(1,Math.round(v)); if(k==='ylin') v=Math.min(1,Math.max(0.5,v)); if(k==='l'||k==='d') v=Math.max(1,v); o[k]=v; }
-    render(); }));
+    if(k==='halli'){ o.halli=e.target.checked; if(o.halli && !o.hlev) o.hlev=Math.max(16,o.d); el.dataset.for=''; }
+    else if(e.target.type==='checkbox'){ o[k]=e.target.checked; }
+    else if(k==='taso'){ o.taso=e.target.value; }
+    else if(k==='luiska'){ o.luiska=e.target.value; }
+    else if(k==='id'){ const v=e.target.value.trim(); if(v && !S.objs.some(x=>x!==o&&x.id===v)){ o.id=v; sel=v; } }
+    else if(k==='h' && !String(e.target.value).trim()){ delete o.h; }
+    else { let v=parseFloat(e.target.value.replace(',','.')); if(isNaN(v)) return; if(k==='krs') v=Math.max(1,Math.round(v)); if(k==='ylin') v=Math.min(1,Math.max(0.5,v)); if(k==='l'||k==='d') v=Math.max(1,v); if(k.startsWith('viiste_')) o.viiste[+k.slice(7)]=Math.max(0,v); else o[k]=v; }
+    if(o.tyyppi==='aprivi') apNorm(o); if(o.spine) spineNorm(o); if(k==='hrinne'||(k==='luiska'&&o.luiska==='rinne')) korFetch(); render(); }));
+  if($('irrota')) $('irrota').onclick=()=>irrotaPaikat(o);
+  if($('muokkaa-kulmia')) $('muokkaa-kulmia').onclick=()=>{ snap(); toPoly(o); selV=null; el.dataset.for=''; render(); };
+  if($('suorakaide')) $('suorakaide').onclick=()=>{ snap(); delete o.spine; delete o.viiste; toRect(o); selV=null; el.dataset.for=''; render(); };
+  if($('poista-kulma')) $('poista-kulma').onclick=()=>{ poistaKulma(o,selV); el.dataset.for=''; render(); };
+  if($('yhdista')) $('yhdista').onclick=()=>{ const b=S.objs.find(x=>x.id===$('yhd-kohde').value); if(b && yhdistaTalot(o,b)){ el.dataset.for=''; render(); } };
+  if($('autopaikat')) $('autopaikat').onclick=()=>{ snap(); if(o.tyyppi==='kansi') o.auto=true; else o.hauto=true; render(); };
   $('align').onclick=()=>{ snap(); o.a=nearestEdgeAngle(o); render(); };
   $('dup').onclick=()=>{ snap(); const c=JSON.parse(JSON.stringify(o)); c.id=newId(o.tyyppi); c.cx+=5; c.cy-=5; S.objs.push(c); sel=c.id; render(); };
   $('delobj').onclick=()=>delSel();
   if($('fitpark')) $('fitpark').onclick=()=>fitParking(o); }
-function capOf(o, R){ if(o.tyyppi==='piha'){ const rows=o.d>=16?2:o.d>=11?1:0; return rows*Math.floor(o.l/2.5); }
-  if(o.tyyppi==='kansi'){ const Q=rectPts(o); let a=area(Q); for(const m of R.masses) a-=clipArea(rectPts(m),Q); return Math.floor(Math.max(0,a)/KANSI_M2); } return 0; }
+function capOf(o, R){ if(o.tyyppi==='piha') return pihaCap(o);
+  if(o.tyyppi==='kansi') return deckLayout(o, R.masses||[]).n*tasoja(o); if(o.tyyppi==='ptalo') return ptCap(o); return 0; }
 function fitParking(o){ const R=calc(); const muu=R.tarj-capOf(o,R); const need=Math.max(0,R.tarve-muu); snap();
   const keepEnd = o.l/2;   // pidetään kentän alkupää paikallaan: siirretään keskipistettä
   const t=o.a*Math.PI/180, ux=[Math.cos(t),Math.sin(t)], start=[o.cx-ux[0]*keepEnd, o.cy-ux[1]*keepEnd];
   let nl;
-  if(o.tyyppi==='piha'){ if(o.d<11) o.d=16; const rows=o.d>=16?2:1; nl=Math.max(2.5, Math.ceil(need/rows)*2.5); }
+  if(o.tyyppi==='piha'){ if(!pihaRows(o)) o.d=2*O('apD')+O('vayla'); const rows=pihaRows(o); nl=Math.max(O('apL'), Math.ceil(need/rows)*O('apL')); }
   else { let lo=1, hi=400; for(let i=0;i<40;i++){ const mid=(lo+hi)/2; const c=capOf({...o,l:mid,cx:start[0]+ux[0]*mid/2,cy:start[1]+ux[1]*mid/2},R); if(c>=need) hi=mid; else lo=mid; } nl=Math.ceil(hi*2)/2; }
+  if(o.tyyppi==='ptalo') nl=Math.max(nl, Math.ceil(((ptGeom(o).need)||0)*2)/2, 20);   // luiskat ja kääntöväylät mahtuvat
   o.l=nl; o.cx=start[0]+ux[0]*nl/2; o.cy=start[1]+ux[1]*nl/2;
   const R2_=calc(); render();
   toast(need===0 ? 'Muut pysäköintiratkaisut kattavat jo tarpeen – kenttä pienennettiin minimiin' : `${TYYPIT[o.tyyppi]} mitoitettu: ${capOf(o,R2_)} ap (tarve ${R2_.tarve}, muualla ${muu})`); }
 function updVals(o,R){ const el=$('sel'); el.querySelectorAll('[data-f]').forEach(inp=>{ if(inp===document.activeElement) return; const k=inp.dataset.f;
-  if(k==='halli') inp.checked=!!o.halli; else if(k==='id') inp.value=o.id; else if(k==='hlev'){ inp.value=o.hlev||''; inp.disabled=!o.halli; } else inp.value = k==='a' ? Math.round(o[k]) : Math.round(o[k]*100)/100; });
+  if(k==='halli') inp.checked=!!o.halli; else if(k==='katettu') inp.checked=o.katettu!==false; else if(inp.type==='checkbox') inp.checked=!!o[k]; else if(k==='hkrs') inp.value=String(tasoja(o)); else if(k==='luiska') inp.value=PT_LUISKA[o.luiska]?o.luiska:'keski'; else if(inp.tagName==='SELECT') inp.value=String(o[k]); else if(k==='id') inp.value=o.id; else if(k==='hlev'){ inp.value=o.poly?'':(o.hlev||''); inp.disabled=!o.halli||!!o.poly; if(o.poly) inp.placeholder='talon muoto'; } else if(k==='h'){ inp.value=o.h>0?o.h:''; } else if(k.startsWith('viiste_')) inp.value=(o.viiste&&o.viiste[+k.slice(7)])||0; else inp.value = k==='a' ? Math.round(o[k]) : Math.round(o[k]*100)/100; });
+  if($('poista-kulma')) $('poista-kulma').disabled=selV==null||!o.poly||o.poly.length<=3;
   const si=$('selinfo'); if(!si) return;
-  if(isMass(o)) si.textContent=`Pohja-ala ${fmt(o.l*o.d)} m², kerrosala ${fmt(R.kemM[o.id]||0)} k-m², korkeus ${o.krs*3} m.`;
-  else if(o.tyyppi==='piha') si.textContent=`${(o.d>=16?2:o.d>=11?1:0)*Math.floor(o.l/2.5)} autopaikkaa, ala ${fmt(o.l*o.d)} m².`;
-  else if(o.tyyppi==='kansi') si.textContent=`Kannen ala ${fmt(area(rectPts(o)))} m² (talojen alle jäävä osa vähennetään kapasiteetista).`;
-  else si.textContent=`Ramppi ${fi(o.l,1)} m, vaatimus vähintään ${RAMP_MIN} m (3,0 m / 1:7 + 2 × 3 m, katettu).`; }
+  if(isMass(o)) si.textContent=(o.spine?`Taitettu lamelli: ${o.spine.length-2} kulmaa, keskilinja ${fi(o.l,1)} m, runkosyvyys ${fi(o.d,1)} m. `:o.poly?`Oma muoto, ${o.poly.length} kulmaa, runkosyvyys enintään n. ${fi(polyDepth(o),1)} m (suurin sisään mahtuva ympyrä). `:'')+`Pohja-ala ${fmt(massFoot(o))} m² (brutto), bruttoala ${fmt(R.bruM[o.id]||0)} m², kerrosala ${fmt(R.kemM[o.id]||0)} k-m² (× ${fi(R.kerroin)}), korkeus noin ${fi(o.krs*O('kk'),1)} m.`+(o.halli&&R.alla[o.id]?` Halli ${fi(o.l,1)} × ${fi(Math.max(o.d,o.hlev||o.d),1)} m: ${R.alla[o.id].n} ap piirrettynä${R.alla[o.id].tasot>1?` (${R.alla[o.id].nTaso} ap/taso × 2 tasoa${o.hrinne?'':'; alempaan tasoon ramppi saman rampin alla'})`:''} (${R.alla[o.id].rows} riviä; vanha arvio ${hallArvio(o,S.objs.filter(x=>x.tyyppi==='ramppi'))} ap à ${fi(O('halliM2'),0)} m²).`:'');
+  else if(o.tyyppi==='piha') si.textContent=`${pihaCap(o)} autopaikkaa, ala ${fmt(o.l*o.d)} m².`;
+  else if(o.tyyppi==='ptalo') si.textContent=ptTeksti(o,R.pt[o.id]);
+  else if(o.tyyppi==='kansi'){ const L=R.alla[o.id]; si.textContent=`Kannen ala ${fmt(area(rectPts(o)))} m², ${L?L.n:0} ap piirrettynä${L&&L.tasot>1?` (${L.nTaso} ap/taso × 2 tasoa)`:''}${o.hrinne?', sisäänajo rinteestä':''} (${L?L.rows:0} riviä; ${O('kansiTalot')>=0.5?'paikat jatkuvat talojen alle':'talojen alle jäävä osa jätetty pois'}, ramppi pois). Vanha arvio ${deckArvio(o,R.masses)} ap à ${fi(O('kansiM2'),0)} m².`; }
+  else if(o.tyyppi==='aprivi'){ const g=apGeom(o); si.textContent=`${apCap(o)} autopaikkaa (${o.rivit} × ${o.n}), ${o.kulma}°, ${fi(o.l,1)} × ${fi(o.d,1)} m${g.V?`, ajoväylä ${fi(g.V,1)} m`:''}. ${o.taso==='alla'?'Kannen tai hallin alla: automaattisia paikkoja ei piirretä tämän rivin kohdalle.':'Maan päällä: vähentää pihaa.'} Vedä pituuskahvasta lisätäksesi paikkoja, syvyyskahvasta 1/2 riviä.`; }
+  else { const sis=R.masses.some(m=>clipArea(rectPts(o),rectPts(m))>o.l*o.d-0.5), kat=sis||o.katettu!==false, k=kat?O('rampKat'):O('rampUlko'), h=rampH(o), x=rampX(o);
+    si.textContent=`Ramppi ${fi(o.l,1)} m, ${sis?'sisäramppi':kat?'katettu':'kattamaton'}, laskee ${fi(h,1)} m: keskiosan kaltevuus ${xTxt(x)} (${fi(100/x,1)} %), päissä ${fi(O('rampSiirt'),1)} m siirtymät puolella kaltevuudella. Sallittu enintään ${xTxt(k)}${x+1e-9<k?` – liian jyrkkä, pidennä vähintään ${fi(rampNeed(kat,h),1)} m:iin`:`, lyhin mahdollinen ${fi(rampNeed(kat,h),1)} m`}. Pidempi ramppi on loivempi.`; } }
 function nearestEdgeAngle(o){ const K=T.kortteli; let best=o.a, bd=1e9;
   for(let i=0;i<K.length;i++){ const a=K[i], b=K[(i+1)%K.length]; const ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
     for(const k of [0,90,180,270]){ let c=((ang+k+540)%360)-180; let d=Math.abs((((c-o.a)%180)+270)%180-90); if(d<bd){bd=d; best=c;} } }
   let r=best; while(r-o.a>90) r-=180; while(o.a-r>90) r+=180; return Math.round(r*10)/10; }
 
 function cmpTable(R){ const rows=[]; const P=T.pohjat;
-  for(const k in P){ const st=P[k]._r; if(st) rows.push([P[k].nimi, st]); }
+  for(const k in P){ const st=P[k]._r; if(st) rows.push([P[k].nimi, st]); }   // pohjat lasketaan nykyisillä oletuksilla
   const cur=[ 'Nyt', {kem:R.kem,e:R.e,as:R.as,ap:`${R.tarj}/${R.tarve}`,piha:R.piha} ];
   $('cmp').innerHTML=`<tr><th>Suunnitelma</th><th>k-m²</th><th>e</th><th>as.</th><th>ap</th><th>piha m²</th></tr>`+
     [...rows,cur].map(([n,s])=>`<tr><td>${n}</td><td>${fmt(s.kem)}</td><td>${fi(s.e)}</td><td>${s.as}</td><td>${s.ap}</td><td>${fmt(s.piha)}</td></tr>`).join(''); }
@@ -533,16 +686,20 @@ function cmpTable(R){ const rows=[]; const P=T.pohjat;
 // ---------- vuorovaikutus ----------
 function snap(){ hist.push(JSON.stringify(S)); if(hist.length>60) hist.shift(); markDirty(); }
 function undo(){ const s=hist.pop(); if(!s) return; markDirty(); S=JSON.parse(s); if(!S.objs.some(o=>o.id===sel)) sel=null; syncNormi(); render(); }
-function newId(t){ const pre={lamelli:'R',piste:'R',piha:'P',kansi:'K',ramppi:'RP'}[t]; let i=1; while(S.objs.some(o=>o.id===pre+i)) i++; return pre+i; }
+function newId(t){ const pre={lamelli:'R',piste:'R',piha:'P',kansi:'K',ramppi:'RP',aprivi:'AP',ptalo:'PT'}[t]; let i=1; while(S.objs.some(o=>o.id===pre+i)) i++; return pre+i; }
 function viewCenter(){ return IR([VB[0]+VB[2]/2, -(VB[1]+VB[3]/2)]); }
 function add(t){ snap(); const c=viewCenter(), a=nearestEdgeAngle({a:0});
-  const base={lamelli:{l:50,d:14,krs:5,ylin:1,halli:false}, piste:{l:20,d:20,krs:5,ylin:1,halli:false}, piha:{l:40,d:16}, kansi:{l:40,d:30}, ramppi:{l:27,d:6}}[t];
-  const o={id:newId(t), tyyppi:t, cx:c[0], cy:c[1], a, ...base}; S.objs.push(o); sel=o.id; render(); }
+  const base={lamelli:{l:50,d:14,krs:5,ylin:1,halli:false}, piste:{l:20,d:20,krs:5,ylin:1,halli:false}, piha:{l:40,d:16}, kansi:{l:40,d:30}, ramppi:{l:Math.ceil(rampNeed(true)*2)/2,d:O('rampL')}, aprivi:{n:10,rivit:1,kulma:90,vaylaOn:false,taso:'maa',inva:false}, ptalo:{l:60,d:2*(2*O('apD')+O('ptVayla')),krs:3,katto:true,luiska:'keski'}}[t];
+  const o={id:newId(t), tyyppi:t, cx:c[0], cy:c[1], a, ...base}; if(t==='aprivi') apNorm(o); S.objs.push(o); sel=o.id; render(); }
 function delSel(){ if(!sel) return; snap(); S.objs=S.objs.filter(o=>o.id!==sel); sel=null; render(); }
 
 let drag=null;
 $('plan').addEventListener('pointerdown',ev=>{ const tgt=ev.target, svg=$('plan'); const p=evLocal(ev);
-  if(tgt.dataset.h){ const o=S.objs.find(x=>x.id===sel); snap(); drag={k:'h',h:tgt.dataset.h,o,start:p,orig:{...o}}; }
+  // kaksoisklikkaus kulmakahvaan poistaa kulman (kahvat piirretään uudelleen, joten tunnistetaan itse)
+  if(tgt.dataset.h && /^v\d+$/.test(tgt.dataset.h)){ const now=Date.now(), L=evLocal.lastV; evLocal.lastV={h:tgt.dataset.h,t:now};
+    if(L && L.h===tgt.dataset.h && now-L.t<450){ evLocal.lastV=null; const o=S.objs.find(x=>x.id===sel); if(o) poistaKulma(o,+tgt.dataset.h.slice(1)); return; }
+    selV=+tgt.dataset.h.slice(1); }
+  if(tgt.dataset.h){ const o=S.objs.find(x=>x.id===sel); snap(); drag={k:'h',h:tgt.dataset.h,o,start:p,orig:{...o}}; if(/^v/.test(tgt.dataset.h)) render(); }
   else if(tgt.dataset.id){ sel=tgt.dataset.id; const o=S.objs.find(x=>x.id===sel); snap(); drag={k:'move',o,start:p,orig:{cx:o.cx,cy:o.cy},moved:false}; render(); }
   else { drag={k:'pan',sx:ev.clientX,sy:ev.clientY,vb:[...VB],moved:false}; }
   svg.setPointerCapture(ev.pointerId); svg.classList.add('dragging'); });
@@ -550,11 +707,14 @@ $('plan').addEventListener('pointermove',ev=>{ if(!drag) return; const svg=$('pl
   if(drag.k==='pan'){ const r=svg.getBoundingClientRect(), s=VB[2]/r.width; VB[0]=drag.vb[0]-(ev.clientX-drag.sx)*s; VB[1]=drag.vb[1]-(ev.clientY-drag.sy)*s; if(Math.abs(ev.clientX-drag.sx)+Math.abs(ev.clientY-drag.sy)>3) drag.moved=true; applyVB(); render(); return; }
   const p=evLocal(ev), o=drag.o;
   if(drag.k==='move'){ o.cx=drag.orig.cx+p[0]-drag.start[0]; o.cy=drag.orig.cy+p[1]-drag.start[1]; drag.moved=true; render(); return; }
+  if(spineDrag(drag,p,ev)) return;   // taitetun lamellin päädyt ja kulmien viisteet
+  if(polyDrag(drag,p,ev)) return;   // pihakannen vapaat kulmat
   const g=drag.orig, t=g.a*Math.PI/180, ux=[Math.cos(t),Math.sin(t)], uy=[-Math.sin(t),Math.cos(t)];
   if(drag.h==='rot'){ let a=Math.atan2(p[1]-g.cy, p[0]-g.cx)*180/Math.PI; if(g.poly) a=a; if(ev.shiftKey) a=Math.round(a/15)*15; else a=Math.round(a); o.a=a; render(); return; }
   const ax = drag.h[0]==='l' ? ux : uy, sgn = drag.h[1]==='+' ? 1 : -1, key = drag.h[0]==='l' ? 'l' : 'd';
   const proj=(p[0]-g.cx)*ax[0]+(p[1]-g.cy)*ax[1];           // etäisyys keskeltä akselilla
   let nl = Math.max(2, Math.round((sgn*proj + g[key]/2)*2)/2);  // vastakkainen reuna pysyy paikallaan, 0,5 m portaat
+  if(o.tyyppi==='aprivi') nl=apSnap(o,key,nl);
   const shift=(nl-g[key])/2*sgn; o[key]=nl; o.cx=g.cx+ax[0]*shift; o.cy=g.cy+ax[1]*shift; render(); });
 function endDrag(ev){ if(!drag) return; const svg=$('plan'); svg.classList.remove('dragging');
   if(drag.k==='pan' && !drag.moved){ sel=null; render(); }
@@ -571,34 +731,50 @@ document.addEventListener('keydown',ev=>{ const tag=(document.activeElement||{})
   const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[ev.key];
   if(mv){ ev.preventDefault(); snap(); const d=IR([mv[0]*0.5, mv[1]*0.5]); o.cx+=d[0]; o.cy+=d[1]; render(); } });
 $('objlist').addEventListener('click',ev=>{ const b=ev.target.closest('[data-o]'); if(!b) return; sel=b.dataset.o; render(); });
-for(const t of ['lamelli','piste','piha','kansi','ramppi']) $('add-'+t).onclick=()=>add(t);
+for(const t of ['lamelli','piste','piha','kansi','ramppi','aprivi','ptalo']) $('add-'+t).onclick=()=>add(t);
 $('undo').onclick=undo; $('fit').onclick=()=>{ fitView(); render(); };
 
 // normi
-function syncNormi(){ const n=S.normi, a=S.asetus; $('n-preset').value=n.preset||'oma'; $('n-normi').value=n.normi; $('n-kev').value=n.kev; $('n-apmin').value=n.apmin;
-  $('n-koko').value=n.koko; $('n-hak').value=n.hak; $('n-vali').value=a.vali; $('n-kmin').value=a.kmin; $('n-kmax').value=a.kmax;
-  const custom=(n.preset||'oma')==='oma'; for(const id of ['n-normi','n-kev','n-apmin']) $(id).disabled=!custom; }
-$('n-preset').addEventListener('change',e=>{ snap(); const p=PRESETS[e.target.value]; S.normi.preset=e.target.value; if(p) Object.assign(S.normi,p); syncNormi(); render(); });
-for(const [id,k,grp] of [['n-normi','normi','normi'],['n-kev','kev','normi'],['n-apmin','apmin','normi'],['n-koko','koko','normi'],['n-hak','hak','normi'],['n-vali','vali','asetus'],['n-kmin','kmin','asetus'],['n-kmax','kmax','asetus']])
-  $(id).addEventListener('change',e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(isNaN(v)) return; snap(); S[grp][k]=v; render(); });
+// oletukset-välilehti: taulukko kaikista oletuksista (arvo, yksikkö, lähde), muokattavissa
+function syncNormi(){ if(!S) return; S.normi=S.normi||{}; S.asetus=S.asetus||{}; S.olet=S.olet||{};
+  for(const r of OLET) if(r.k && (r.paikka==='normi'||r.paikka==='asetus')){ const g=oGrp(r); if(g[r.k]==null) g[r.k]=r.def; }
+  const el=$('olet'); if(!el) return; const custom=(S.normi.preset||'oma')==='oma';
+  let h='<table class="olt"><tbody>';
+  for(const r of OLET){
+    if(r.ryhma){ h+=`<tr class="og"><th colspan="3">${r.ryhma}</th></tr>`;
+      if(r.preset) h+=`<tr><td colspan="3"><select id="n-preset" aria-label="Pysäköintinormi">${['ak','ak-kev','ap12','ap34'].map(p=>`<option value="${p}">${PRESET_NIMI[p]}: 1 ap / ${PRESETS[p].normi} k-m²${PRESETS[p].kev?`, −${PRESETS[p].kev} %`:''}, väh. ${String(PRESETS[p].apmin).replace('.',',')} ap/as</option>`).join('')}<option value="oma">Oma normi</option></select></td></tr>`;
+      continue; }
+    const v=O(r.k), dis=r.normi&&!custom, oma=(!r.normi&&Math.abs(v-r.def)>1e-9) || !!(S.lahde&&S.lahde[r.k]);
+    h+=`<tr${r.ohje?` title="${esc(r.ohje)}"`:''}><td>${r.t}${r.ohje?' <span class="oq" aria-hidden="true">?</span>':''}</td>
+      <td class="ov"><input type="number" data-ok="${r.k}" value="${v}" step="${r.step}" min="${r.min}" max="${r.max}" ${dis?'disabled':''} aria-label="${esc(r.t)}"> <small>${r.y}</small></td>
+      <td class="ol${oma?' oma':''}">${esc(oLahde(r))}${oma?` <button type="button" class="oreset" data-or="${r.k}" title="Palauta oletus">↺</button>`:''}</td></tr>`; }
+  h+='</tbody></table>';
+  if(T&&T.sb) h+=`<p class="hint">Rajaetäisyys alueen tiedoista: ${Object.entries(T.sb).map(([k,v])=>`${k} ${String(v).replace('.',',')} m`).join(', ')}.</p>`;
+  el.innerHTML=h; $('n-preset').value=S.normi.preset||'oma';
+  $('n-preset').onchange=e=>{ snap(); const p=PRESETS[e.target.value]; S.normi.preset=e.target.value; if(p){ Object.assign(S.normi,p); if(S.lahde) for(const k of ['normi','kev','apmin']) delete S.lahde[k]; } syncNormi(); render(); };
+  el.querySelectorAll('[data-ok]').forEach(inp=>inp.onchange=e=>{ const r=OD[e.target.dataset.ok], v=parseFloat(String(e.target.value).replace(',','.')); if(isNaN(v)) return;
+    snap(); oGrp(r)[r.k]=Math.min(r.max,Math.max(r.min,v)); if(S.lahde) delete S.lahde[r.k]; syncNormi(); render(); });
+  el.querySelectorAll('[data-or]').forEach(b=>b.onclick=()=>{ const r=OD[b.dataset.or]; snap(); oGrp(r)[r.k]=r.def; if(S.lahde) delete S.lahde[r.k]; syncNormi(); render(); });
+  if(typeof lkUI==='function') lkUI(); }
 
 // tasot
-function layerUI(){ const L={naapurit:'Naapurit ja rakennukset', rakennusala:'Rakennusala', tonttijako:'Nykyinen tonttijako', mitat:'Pysäköinnin tekstit'};
+function layerUI(){ const L={naapurit:'Naapurit ja rakennukset', rakennusala:'Rakennusala', tonttijako:'Nykyinen tonttijako', mitat:'Pysäköinnin tekstit', alla:'Maanalaiset autopaikat'};
   $('layers').innerHTML=Object.entries(L).map(([k,v])=>`<label style="display:flex;gap:5px;align-items:center;font-size:13px;margin-right:10px"><input type="checkbox" data-l="${k}" ${layers[k]?'checked':''}>${v}</label>`).join('');
   $('layers').querySelectorAll('[data-l]').forEach(c=>c.addEventListener('change',e=>{ layers[e.target.dataset.l]=e.target.checked; render(); })); }
 
 // ---------- tontit ja pohjat ----------
-function pohjaState(p){ const n=p.normi||{}; const preset = n.kev>0 ? 'ak-kev' : (n.normi===110 && n.apmin===0.5 ? 'ak' : 'oma');
+function pohjaState(p){ const n=p.normi||{}, kev=Math.round((n.kevennys??n.kev??0)*(n.kevennys!=null?100:1)), np=n.normi??110, am=n.apmin??0.5;
+  const preset=Object.keys(PRESETS).find(k=>PRESETS[k].normi===np && PRESETS[k].kev===kev && PRESETS[k].apmin===am)||'oma';
   return {objs:JSON.parse(JSON.stringify(p.objektit)).map(o=>({ylin:1,krs:1,halli:false,...o})),
     normi:{preset, normi:n.normi??110, kev:Math.round((n.kevennys??0)*100), apmin:n.apmin??0.5, koko:55, hak:0.78},
-    asetus:{vali:8,kmin:4,kmax:8}}; }
+    asetus:{vali:8,kmin:4,kmax:8}, olet:{}}; }
 function setTontti(k){ T=DATA.tontit[k]; $('sub').textContent=`${T.nimi}, ${T.kunta} · ${T.tunnus} · korttelin ala ${fmt(T.A)} m²`;
   $('kaava').innerHTML=esc(T.kaava||'')+(T.kaavaPdf?` <a href="${esc(T.kaavaPdf)}" target="_blank" rel="noopener">Kaavamääräykset (PDF)</a>`:''); $('src').textContent=T.lahde||''; wmsUI();
   $('pohja').innerHTML='<option value="">Tyhjä tontti</option>'+Object.entries(T.pohjat).map(([pk,p])=>`<option value="${pk}">${p.nimi}</option>`).join('');
   // lasketaan pohjien tunnusluvut vertailuun
   for(const pk in T.pohjat){ const keep=S; S=pohjaState(T.pohjat[pk]); const R=calc(); T.pohjat[pk]._r={kem:R.kem,e:R.e,as:R.as,ap:`${R.tarj}/${R.tarve}`,piha:R.piha}; S=keep; }
   const first=Object.keys(T.pohjat)[0]; loadPohja(first||''); $('pohja').value=first||''; fitView(); render(); subscribePlans(); }
-function loadPohja(pk){ hist=[]; sel=null; CUR=null; dirty=false; savedAt=null; S = pk ? pohjaState(T.pohjat[pk]) : {objs:[], normi:{preset:'ak',normi:110,kev:0,apmin:0.5,koko:55,hak:0.78}, asetus:{vali:8,kmin:4,kmax:8}}; $('plan-name').value=pk?T.pohjat[pk].nimi.replace(/^.*?– /,''):''; syncNormi(); setStatus(); renderPlans(); }
+function loadPohja(pk){ hist=[]; sel=null; CUR=null; dirty=false; savedAt=null; S = pk ? pohjaState(T.pohjat[pk]) : {objs:[], normi:{preset:'ak',normi:110,kev:0,apmin:0.5,koko:55,hak:0.78}, asetus:{vali:8,kmin:4,kmax:8}, olet:{}}; $('plan-name').value=pk?T.pohjat[pk].nimi.replace(/^.*?– /,''):''; syncNormi(); setStatus(); renderPlans(); }
 $('lataa-pohja').onclick=()=>{ if(S && S.objs.length) snap(); const k=$('pohja').value; const h=hist; loadPohja(k); hist=h; render(); };
 let prevTontti=null; $('tontti').addEventListener('focus',e=>prevTontti=e.target.value);
 $('tontti').addEventListener('change',e=>{ if(dirty && !confirm('Luonnoksessa on tallentamattomia muutoksia. Vaihdetaanko silti alue?')){ e.target.value=prevTontti; return; } setTontti(e.target.value); remember(); });
@@ -613,21 +789,715 @@ function subscribePlans(){ if(unsub){ unsub(); unsub=null; } plans=[]; renderPla
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // ---------- vienti ----------
 async function save(filename, data){ if(!dl){ toast('Lataus ei ole käytettävissä tässä näkymässä'); return; } try{ const r=await dl.save({filename,data}); if(r.status==='saved') toast('Tiedosto tallennettu'); }catch(e){ if(e.code!=='cancelled') toast('Lataus ei onnistunut'); } }
-$('export-json').onclick=()=>{ const R=calc(); save(`${($('plan-name').value||'luonnos').replace(/[^\wåäöÅÄÖ-]+/g,'_')}.json`, JSON.stringify({tontti:$('tontti').value, tonttidata:T.oma?T:undefined, origo:T.origo, kulma:T.ang, koordinaatit:'paikallinen kehys (m), origo EPSG:3879', tila:S, tulos:{kem:Math.round(R.kem),e:R.e,asunnot:R.as,ap_tarve:R.tarve,ap_tarjonta:R.tarj,piha:Math.round(R.piha)}},null,1)); };
+$('export-json').onclick=()=>{ const R=calc(); save(`${($('plan-name').value||'luonnos').replace(/[^\wåäöÅÄÖ-]+/g,'_')}.json`, JSON.stringify({tontti:$('tontti').value, tonttidata:T.oma?T:undefined, origo:T.origo, kulma:T.ang, koordinaatit:'paikallinen kehys (m), origo EPSG:3879', tila:S, tulos:{kem:Math.round(R.kem),brutto:Math.round(R.bru),kerroin:R.kerroin,e:R.e,asunnot:R.as,ap_tarve:R.tarve,ap_tarjonta:R.tarj,piha:Math.round(R.piha)}},null,1)); };
 $('export-svg').onclick=()=>{ const svg=$('plan').cloneNode(true); svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
   const cs=getComputedStyle(document.documentElement); let s=new XMLSerializer().serializeToString(svg).replace(/var\(--([a-z-]+)\)/g,(m,v)=>cs.getPropertyValue('--'+v).trim()||'#888');
   save(`${($('plan-name').value||'luonnos').replace(/[^\wåäöÅÄÖ-]+/g,'_')}.svg`, s); };
 
+// ================= Vaihe 2: autopaikat piirrettyinä pihakannen ja talon alla olevan hallin alle =================
+// Paikka apL × apD, ajoväylä vayla. Moduuli: kaksi riviä + ajoväylä (2 × apD + vayla, oletus 16 m), muuten
+// yksi rivi + ajoväylä (apD + vayla, 11 m). Leveä alue täytetään useammalla moduulilla rinnakkain (rivit selät vastakkain).
+// Kokeillaan rivit kohteen pituussuuntaan ja poikittain, ja valitaan suunta, jolla paikkoja tulee enemmän.
+// Kapasiteetti = piirrettyjen paikkojen määrä. Paikat eivät mene rampin päälle. Talon alla olevan hallin paikat
+// jatkuvat koko hallin alalle (myös talon alle). Kannen alla talojen alle jäävää osaa ei vähennetä, ellei
+// oletusta "kansiTalot" vaihdeta nollaksi. Talon alla olevan hallin ala ei kuulu kannen paikkoihin (ei kaksoislaskentaa).
+const ALLA_EPS=0.05;
+function hallRect(m){ return m.poly?rectPts(m):rectPts({...m, d:Math.max(m.d, m.hlev||m.d)}); }   // vapaamuotoisen talon halli = talon pohja
+function stallFits(Q, P, excl){ // P = paikan nurkat; kaikki nurkat ja sivujen keskipisteet alueen sisällä, ei päällekkäin kiellettyjen kanssa
+  for(let i=0;i<4;i++){ const a=P[i], b=P[(i+1)%4]; if(!inside(a,Q) || !inside([(a[0]+b[0])/2,(a[1]+b[1])/2],Q)) return false; }
+  for(const X of excl) if(clipArea(P,X)>0.05) return false; return true; }
+function layoutDir(Q, a, excl, rampC, exclA, opt){   // opt: {V: oma ajoväylä, cross:false = ei automaattista poikittaisväylää}
+  const W=O('apL'), D=O('apD'), V=(opt&&opt.V)||O('vayla'), M2=2*D+V, M1=D+V;
+  const t=a*Math.PI/180, c=Math.cos(t), s=Math.sin(t);
+  const ox=Q.reduce((z,p)=>z+p[0],0)/Q.length, oy=Q.reduce((z,p)=>z+p[1],0)/Q.length;
+  const toF=p=>[(p[0]-ox)*c+(p[1]-oy)*s, -(p[0]-ox)*s+(p[1]-oy)*c], toW=(u,v)=>[ox+u*c-v*s, oy+u*s+v*c];
+  const F=Q.map(toF), u0=Math.min(...F.map(p=>p[0])), u1=Math.max(...F.map(p=>p[0])), v0=Math.min(...F.map(p=>p[1])), v1=Math.max(...F.map(p=>p[1]));
+  const H=v1-v0, n2=Math.floor((H+ALLA_EPS)/M2), one=(H-n2*M2)>=M1-ALLA_EPS, used=n2*M2+(one?M1:0);
+  const off=v0+(H-used)/2, rows=[];   // {v: rivin alareuna, av: [ajoväylän ala, ylä]}
+  for(let k=0;k<n2;k++){ const b=off+k*M2; rows.push({v:b, av:[b+D,b+D+V]}, {v:b+D+V, av:[b+D,b+D+V]}); }
+  if(one){ const b=off+n2*M2; rows.push({v:b, av:[b+D,b+D+V]}); }
+  // useampi moduuli rinnakkain: ajoväylät yhdistetään poikittaisella väylällä toisessa päässä (rampin puolella)
+  let ua0=u0, ub1=u1; const cross=!(opt&&opt.cross===false) && (n2+(one?1:0))>1; let crossU=null;
+  if(cross){ const rc=rampC?toF(rampC)[0]:1; if(rc<(u0+u1)/2){ crossU=u0+V/2; ua0=u0+V; } else { crossU=u1-V/2; ub1=u1-V; } }
+  const n=Math.floor((ub1-ua0+ALLA_EPS)/W), us=ua0+((ub1-ua0)-n*W)/2, stalls=[], aisles=[];
+  const rectW=(ua,ub,va,vb)=>[toW(ua,va),toW(ub,va),toW(ub,vb),toW(ua,vb)];
+  const aisleUse={};
+  for(const r of rows) for(let i=0;i<n;i++){ const ua=us+i*W, ub=ua+W, P=rectW(ua,ub,r.v,r.v+D);
+    if(!stallFits(Q,rectW(ua+ALLA_EPS,ub-ALLA_EPS,r.v+ALLA_EPS,r.v+D-ALLA_EPS),excl)) continue;   // reunalla oleva paikka hyväksytään
+    const A=rectW(ua+ALLA_EPS,ub-ALLA_EPS,r.av[0]+ALLA_EPS,r.av[1]-ALLA_EPS); if(!A.every(p=>inside(p,Q))) continue;   // ajoyhteys paikan edestä
+    if(exclA && exclA.some(X=>clipArea(A,X)>0.05)) continue;   // käsin lisätty rivi ei saa tukkia ajoväylää
+    const C=toW((ua+ub)/2, r.v+D/2); stalls.push({cx:C[0], cy:C[1], l:W, d:D, a});
+    const key=r.av[0].toFixed(2), z=aisleUse[key]||(aisleUse[key]={v:(r.av[0]+r.av[1])/2, a:ua, b:ub}); z.a=Math.min(z.a,ua); z.b=Math.max(z.b,ub); }
+  const Z=Object.values(aisleUse); for(const z of Z) aisles.push([toW(cross?Math.min(z.a,crossU):z.a,z.v), toW(cross?Math.max(z.b,crossU):z.b,z.v)]);
+  if(cross && Z.length>1){ const vs=Z.map(z=>z.v); aisles.push([toW(crossU,Math.min(...vs)), toW(crossU,Math.max(...vs))]); }
+  return {stalls, aisles, n:stalls.length, a, rows:(n2*2+(one?1:0))}; }
+function layoutRegion(Q, ang, excl, dirs, rampC, exclA){ let best=null;
+  for(const a of dirs||[ang, ang+90]){ const L=layoutDir(Q,a,excl,rampC,exclA); if(!best || L.n>best.n) best=L; }
+  return best; }
+const rampCenter=(objs,Q)=>{ const r=objs.filter(o=>o.tyyppi==='ramppi').map(o=>[o.cx,o.cy]); if(!r.length) return null;
+  const c=[Q.reduce((z,p)=>z+p[0],0)/Q.length, Q.reduce((z,p)=>z+p[1],0)/Q.length]; return r.sort((a,b)=>Math.hypot(a[0]-c[0],a[1]-c[1])-Math.hypot(b[0]-c[0],b[1]-c[1]))[0]; };
+// talon alla oleva halli: rivit aina talon pituussuuntaan (ajoväylä rungon suuntaan)
+const allaRivit=objs=>objs.filter(o=>o.tyyppi==='aprivi'&&o.taso==='alla').map(rectPts);   // käsin lisätyt maanalaiset rivit
+const tyhja=a=>({stalls:[], aisles:[], n:0, rows:0, a});
+function hallLayout(m, objs){ objs=objs||S.objs; if(m.hauto===false) return tyhja(m.a); const ramps=[...objs.filter(o=>o.tyyppi==='ramppi').map(rectPts), ...allaRivit(objs)], Q=hallRect(m);
+  return layoutRegion(Q, m.a, ramps, m.poly?null:[m.a], rampCenter(objs,Q), allaRivit(objs)); }
+// pihakannen alainen halli; masses = talot, joista hallilliset rajataan pois aina ja muut, jos kansiTalot = 0
+function deckLayout(k, masses, objs){ if(k.auto===false) return tyhja(k.a); const ramps=[...(objs||S.objs).filter(o=>o.tyyppi==='ramppi').map(rectPts), ...allaRivit(objs||S.objs)];
+  const excl=[...ramps, ...masses.filter(m=>m.halli).map(hallRect)];
+  if(O('kansiTalot')<0.5) for(const m of masses) if(!m.halli) excl.push(rectPts(m));
+  const Q=rectPts(k); return layoutRegion(Q, k.a, excl, null, rampCenter(objs||S.objs,Q), allaRivit(objs||S.objs)); }
+// vanhat m²/ap-arviot vertailuun
+function hallArvio(m, ramps){ let rIn=0; for(const r of ramps) rIn+=clipArea(rectPts(r),rectPts(m)); return Math.floor(((m.poly?massFoot(m):m.l*Math.max(m.d,m.hlev||m.d))-rIn)/O('halliM2')); }
+function deckArvio(k, masses){ const Q=rectPts(k); let a=area(Q); for(const m of masses) a-=clipArea(rectPts(m),Q); return Math.floor(Math.max(0,a)/O('kansiM2')); }
+// piirto: maanalaiset paikat ääriviivoina talojen päälle, ajoväylät katkoviivana
+function allaSvg(R, sw){ if(!layers.alla) return ''; let h='';
+  for(const id in R.alla){ const L=R.alla[id];
+    for(const z of L.aisles){ const p=sv(z[0]), q=sv(z[1]); h+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--kansi)" stroke-width="${sw*.8}" stroke-dasharray="${sw*4} ${sw*3}" opacity=".7" pointer-events="none"/>`; }
+    for(const st of L.stalls) h+=`<polygon points="${pts(rectPts(st))}" fill="var(--kansi)" fill-opacity=".12" stroke="var(--kansi)" stroke-width="${sw*.45}" pointer-events="none" data-alla="${esc(id)}"/>`; }
+  return h; }
+
+// ================= Ramppi: lasku ja kaltevuus (lisäys 9.11.2026) =================
+// Ramppi laskee aina hallin korkeuseron h (oletus 'korkeus' tai rampin oma r.h, esim. kaksikerroksinen halli).
+// Pituus ratkaisee kaltevuuden: kummassakin päässä siirtymäosa s puolella kaltevuudella, keskiosa 1:x, jolloin
+// h = 2 × s/(2x) + (L − 2s)/x = (L − s)/x  →  x = (L − s) / h. Pidempi ramppi on loivempi.
+// Sallittu: x ≥ rampKat (katettu, oletus 7) tai rampUlko (kattamaton, oletus 10). Tarvittava pituus L = h × x + s.
+const rampK=r=>r.katettu===false?O('rampUlko'):O('rampKat');
+const rampH=r=>(r&&r.h>0)?+r.h:O('korkeus');
+const rampX=r=>{ const L=r.l-O('rampSiirt'); return L>0?L/rampH(r):0; };   // keskiosan kaltevuus 1:x tällä pituudella
+const rampNeed=(katettu=true,h)=>(h>0?h:O('korkeus'))*(katettu?O('rampKat'):O('rampUlko'))+O('rampSiirt');
+const xTxt=x=>'1:'+fi(x,1).replace(/,0$/,'');
+
+// ================= Autopaikkarivi: 1–n paikan kampa, käsin lisättävä (lisäys 9.11.2026) =================
+// o = {tyyppi:'aprivi', n, rivit 1|2, kulma 90|60|45, vaylaOn, taso 'maa'|'alla', inva}. Mitat l ja d johdetaan näistä.
+// Vinopaikoilla ajoväylä on yksisuuntainen: 60° 0,75 × ja 45° 0,6 × ajoväylä (TARKISTA RT-kortista).
+const isRivi=o=>o.tyyppi==='aprivi';
+function apGeom(o){ const k=+o.kulma||90, th=k*Math.PI/180, W=o.inva?O('invaL'):O('apL'), D=O('apD');
+  const w=W/Math.sin(th), dp=k>=90?D:D*Math.sin(th)+W*Math.cos(th), dx=k>=90?0:dp/Math.tan(th);
+  const V=o.vaylaOn?O('vayla')*(k>=90?1:k>=60?0.75:0.6):0, rows=+o.rivit===2?2:1;
+  return {w, dp, dx, V, rows, l:Math.max(1,+o.n||1)*w+dx, d:rows*dp+V}; }
+function apNorm(o){ o.n=Math.max(1,Math.round(+o.n||1)); o.rivit=+o.rivit===2?2:1; o.kulma=[45,60,90].includes(+o.kulma)?+o.kulma:90; o.taso=o.taso==='alla'?'alla':'maa';
+  const g=apGeom(o); o.l=Math.round(g.l*100)/100; o.d=Math.round(g.d*100)/100; return o; }
+const apCap=o=>(Math.max(1,+o.n||1))*(+o.rivit===2?2:1);
+function apStalls(o){ const g=apGeom(o), t=o.a*Math.PI/180, c=Math.cos(t), s=Math.sin(t), toW=(u,v)=>[o.cx+u*c-v*s, o.cy+u*s+v*c], out=[];
+  const l=g.l, d=g.d, n=Math.max(1,+o.n||1);
+  for(let r=0;r<g.rows;r++){ const vo=r===0?-d/2:d/2, vi=r===0?-d/2+g.dp:d/2-g.dp;   // ulko- ja sisäreuna
+    for(let i=0;i<n;i++){ const u0=-l/2+i*g.w; out.push([toW(u0,vo),toW(u0+g.w,vo),toW(u0+g.w+g.dx,vi),toW(u0+g.dx,vi)]); } }
+  return out; }
+// kahvasta vetäminen: pituus muuttaa paikkamäärää, syvyys rivimäärää; palauttaa uuden mitan
+function apSnap(o,key,nl){ const g=apGeom(o); if(key==='l'){ o.n=Math.max(1,Math.round((nl-g.dx)/g.w)); } else { o.rivit=nl>g.dp*1.5+g.V?2:1; } apNorm(o); return o[key]; }
+function apSvg(o,sw,isSel,bad){ const alla=o.taso==='alla', Q=rectPts(o), st=isSel?`stroke="var(--sel)" stroke-width="${sw*2.4}"`:bad?`stroke="var(--bad)" stroke-width="${sw*2}"`:`stroke="${alla?'var(--kansi)':'var(--muted)'}" stroke-width="${sw*.6}"`;
+  let h=`<polygon points="${pts(Q)}" fill="${alla?'var(--kansi)':'var(--park)'}" fill-opacity="${alla?0.1:0.9}" ${st} ${alla?`stroke-dasharray="${sw*4} ${sw*2}"`:''} data-id="${o.id}"/>`;
+  for(const P of apStalls(o)) h+=`<polygon points="${pts(P)}" fill="${alla?'var(--kansi)':'var(--stall)'}" fill-opacity="${alla?0.15:1}" stroke="${alla?'var(--kansi)':'var(--muted)'}" stroke-width="${sw*.45}" pointer-events="none"/>`;
+  return h; }
+// automaattisesti piirretyt kannen tai hallin paikat irrotetaan käsin muokattaviksi riveiksi
+function irrotaPaikat(o){ const R=calc(), L=R.alla[o.id]; if(!L||!L.stalls.length){ toast('Ei irrotettavia paikkoja'); return; } snap();
+  const t=L.a*Math.PI/180, c=Math.cos(t), s=Math.sin(t), W=O('apL'), g={};
+  for(const st of L.stalls){ const u=st.cx*c+st.cy*s, v=-st.cx*s+st.cy*c, k=v.toFixed(1); (g[k]=g[k]||[]).push({u,v,st}); }
+  let n=0; for(const row of Object.values(g)){ row.sort((a,b)=>a.u-b.u); let run=[row[0]];
+    const flush=()=>{ const cx=run.reduce((z,x)=>z+x.st.cx,0)/run.length, cy=run.reduce((z,x)=>z+x.st.cy,0)/run.length;
+      S.objs.push(apNorm({id:newId('aprivi'), tyyppi:'aprivi', cx, cy, a:L.a, n:run.length, rivit:1, kulma:90, vaylaOn:false, taso:'alla', inva:false})); n++; };
+    for(let i=1;i<row.length;i++){ if(row[i].u-row[i-1].u>W+0.05){ flush(); run=[]; } run.push(row[i]); } flush(); }
+  if(o.tyyppi==='kansi') o.auto=false; else o.hauto=false; sel=null; render(); toast(`${L.n} paikkaa irrotettiin ${n} riviksi – muokkaa niitä vapaasti`); }
+// ================= Pysäköintitalo ja monitasoinen halli (lisäys 3.12.2026) =================
+// Pysäköintitalo o = {tyyppi:'ptalo', l, d, a, krs (katetut kerrokset, maantaso mukana), katto (kattotaso pysäköintiin), luiska}.
+// Tasot jaetaan moduuleihin 2 × apD + ptVayla (oletus 5 + 7 + 5 = 17 m). Paikat piirretään samalla tavalla kuin hallissa,
+// ja sama pohja toistuu jokaisella tasolla. Paikkoja ei tule luiskien, päätyjen kääntöväylien eikä porras- ja hissikuilujen kohdalle.
+//   keski   = suora luiska (ylös ja alas rinnakkain, leveys rampL) keskikaistalla moduulien välissä päädyn kääntöväylästä alkaen,
+//             yläpäässä poikittainen väylä; pituus = ptKk × rampKat + siirtymä (3 × 7 + 3 = 24 m)
+//   puoli   = puolikerrosratkaisu (split-level): moduulit puolen kerroksen välein, päätyjen poikittaiset luiskat yhdistävät ajoväylät
+//             (luiskan pituus ptKk/2 × rampKat + siirtymä ≤ 2 × apD + ajoväylä)
+//   kalteva = kalteva pysäköintitaso: moduulit nousevat vuorotellen, kumpikin puoli kerrosta; kaltevuus = (pituus − 2 × väylä) / (ptKk/2)
+//   rinne   = ei luiskia: jokaiselle tasolle ajetaan eri korkeudelta (rinne tai eri kadut). Vaatii maaston korkeuseron.
+// Talon alla olevalle hallille ja pihakannelle voi valita 2 tasoa (hkrs) ja sisäänajon rinteestä (hrinne, ei ramppia).
+const PT_LUISKA={keski:'Keskiluiska (suora, ylös ja alas)', puoli:'Puolikerrosratkaisu (split-level)', kalteva:'Kalteva pysäköintitaso', rinne:'Ei luiskia: sisäänajot eri korkeuksilta (rinne)'};
+const PT_PORRAS=[6,5];   // porras- ja hissikuilu (m) kahdessa vastakkaisessa nurkassa, poistumisteiden vuoksi (TARKISTA palotekninen suunnittelu)
+const ptTasot=o=>Math.max(1,Math.round(+o.krs||1))+(o.katto?1:0);
+const tasoja=o=>+o.hkrs===2?2:1;
+const ptRampL=()=>rampNeed(true,O('ptKk'));
+const ptPuoliL=()=>rampNeed(true,O('ptKk')/2);
+function ptGeom(o){ // alueet paikallisessa kehyksessä: u = pituus, v = leveys, origo kohteen keskellä
+  const D=O('apD'), V=O('ptVayla'), M2=2*D+V, M1=D+V, n2=Math.floor((o.d+ALLA_EPS)/M2), one=(o.d-n2*M2)>=M1-ALLA_EPS, used=n2*M2+(one?M1:0), off=-o.d/2+(o.d-used)/2;
+  const inner=[]; for(let k=1;k<n2;k++) inner.push([off+k*M2-D, off+k*M2+D]);
+  if(one && n2>=1) inner.push([off+n2*M2-D, off+n2*M2+D]);
+  const mid=inner.length?inner.reduce((b,x)=>Math.abs(x[0]+x[1])<Math.abs(b[0]+b[1])?x:b):null;
+  const L=o.l/2, lu=PT_LUISKA[o.luiska]?o.luiska:'keski', zones=[], ramps=[], warn=[];
+  const pad=(u0,u1)=>{ for(const b of inner) zones.push([u0,u1,b[0],b[1]]); };
+  let x=null, need=null, rL=null;
+  if(!inner.length && lu!=='rinne') warn.push(`${PT_LUISKA[lu].split(' (')[0]} tarvitsee vähintään kaksi moduulia: leveys ≥ ${fi(2*M2,0)} m (2 × (2 × ${fi(D,1)} + ${fi(V,1)}))`);
+  if(lu==='keski'){ pad(-L,-L+V); pad(L-V,L); rL=ptRampL(); const w=O('rampL'), c=mid?(mid[0]+mid[1])/2:-o.d/2+w/2, B=mid||[c-w/2,c+w/2];
+    // luiskat (ylös ja alas rinnakkain, yhteensä rampL) keskikaistalla päädyn kääntöväylästä alkaen; yläpäähän poikittainen väylä
+    ramps.push([-L+V, -L+V+rL, c-w/2, c+w/2]); zones.push([-L+V, -L+2*V+rL, B[0], B[1]]);
+    x=rampX({l:rL, h:O('ptKk'), katettu:true}); need=rL+3*V; if(o.l<need-1e-6) warn.push(`Keskiluiska ${fi(rL,1)} m, sen yläpään poikittaisväylä ja kääntöväylät päädyissä vaativat pituutta ≥ ${fi(need,1)} m`); }
+  else if(lu==='puoli'){ rL=ptPuoliL(); const avail=2*D+V;
+    // puolikerrokset = moduulit; päätyjen poikittaiset luiskat yhdistävät moduulien ajoväylät (puoli kerrosta)
+    if(mid){ ramps.push([-L,-L+V,mid[0],mid[1]], [L-V,L,mid[0],mid[1]]); } pad(-L,-L+V); pad(L-V,L);
+    x=rampX({l:Math.min(rL,avail), h:O('ptKk')/2, katettu:true}); need=2*V+2*O('apL');
+    if(rL>avail+1e-6) warn.push(`Puolikerrosluiska tarvitsee ${fi(rL,1)} m, mutta ajoväylien väli on ${fi(avail,1)} m`); }
+  else if(lu==='kalteva'){ pad(-L,-L+V); pad(L-V,L); const Ls=o.l-2*V; x=Ls>0?Ls/(O('ptKk')/2):0; need=O('ptKk')/2*O('ptKalt')+2*V;
+    if(x<O('ptKalt')-1e-6) warn.push(`Taso nousee puoli kerrosta ${fi(Math.max(0,Ls),1)} m matkalla: kaltevuus ${xTxt(x)} (${fi(x?100/x:0,1)} %), sallittu enintään ${xTxt(O('ptKalt'))}; pituus ≥ ${fi(need,1)} m`); }
+  else pad(-L,-L+V);
+  const [cw,cd]=PT_PORRAS, cores=[[-L,-L+cw,-o.d/2,-o.d/2+cd],[L-cw,L,o.d/2-cd,o.d/2]];
+  return {zones, ramps, cores, x, rL, need, warn, n2, one, lu, mid}; }
+function ptLocal(o,[u0,u1,v0,v1]){ return rectPts({cx:0,cy:0,a:0,l:u1-u0,d:v1-v0}).map(([x,y])=>{ const t=o.a*Math.PI/180, c=Math.cos(t), s=Math.sin(t), X=x+(u0+u1)/2, Y=y+(v0+v1)/2; return [o.cx+X*c-Y*s, o.cy+X*s+Y*c]; }); }
+function ptInfo(o){ const G=ptGeom(o), Q=rectPts(o), excl=[...G.zones,...G.ramps,...G.cores].map(z=>ptLocal(o,z));
+  const L=layoutDir(Q, o.a, excl, null, null, {V:O('ptVayla'), cross:false}), tasot=ptTasot(o), krs=Math.max(1,Math.round(+o.krs||1));
+  const ala=o.l*o.d, bru=ala*krs, n=L.n*tasot;
+  return {...G, stalls:L.stalls, aisles:L.aisles, nTaso:L.n, tasot, krs, n, ala, bru, m2ap:n?ala*tasot/n:0,
+    rampPolys:G.ramps.map(z=>ptLocal(o,z)), corePolys:G.cores.map(z=>ptLocal(o,z)), ok:!G.warn.length}; }
+const ptCap=o=>ptInfo(o).n;
+function ptSvg(o,I,sw,isSel,bad){ const Q=rectPts(o), st=isSel?`stroke="var(--sel)" stroke-width="${sw*2.4}"`:bad?`stroke="var(--bad)" stroke-width="${sw*2}"`:`stroke="var(--kansi)" stroke-width="${sw*1.2}"`;
+  let h=`<polygon points="${pts(Q)}" fill="var(--kansi)" fill-opacity=".22" ${st} data-id="${o.id}"/>`;
+  for(const z of I.aisles){ const p=sv(z[0]), q=sv(z[1]); h+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--kansi)" stroke-width="${sw*.8}" stroke-dasharray="${sw*4} ${sw*3}" opacity=".7" pointer-events="none"/>`; }
+  for(const s of I.stalls) h+=`<polygon points="${pts(rectPts(s))}" fill="var(--panel)" fill-opacity=".55" stroke="var(--kansi)" stroke-width="${sw*.45}" pointer-events="none"/>`;
+  for(const P of I.rampPolys) h+=`<polygon points="${pts(P)}" fill="var(--ramp)" opacity=".85" pointer-events="none"/>`;
+  for(const P of I.corePolys) h+=`<polygon points="${pts(P)}" fill="var(--ink)" fill-opacity=".45" pointer-events="none"/>`;
+  return h; }
+function ptTeksti(o,I){ const lu=PT_LUISKA[I.lu], kat=o.katto?' + kattotaso':'';
+  let t=`Pysäköintitalo ${fi(o.l,1)} × ${fi(o.d,1)} m, ${I.krs} krs${kat}: ${I.nTaso} ap/taso × ${I.tasot} tasoa = ${I.n} ap. ${lu}`;
+  if(I.lu==='keski') t+=`: luiska ${fi(I.rL,1)} × ${fi(O('rampL'),1)} m, keskiosa ${xTxt(I.x)} (kerroskorkeus ${fi(O('ptKk'),1)} m).`;
+  else if(I.lu==='puoli') t+=`: moduulit puolen kerroksen (${fi(O('ptKk')/2,2)} m) välein, päätyjen poikittaiset luiskat (tarve ${fi(I.rL,1)} m, ${xTxt(I.x)}).`;
+  else if(I.lu==='kalteva') t+=`: kaltevuus ${xTxt(I.x)} (${fi(I.x?100/I.x:0,1)} %), päädyissä vaakasuorat kääntöväylät. Inva-paikat vaakasuoralle (≤ 2 %) maantasoon.`;
+  else t+=`: maaston korkeuseroa tarvitaan ≥ ${fi((I.tasot-1)*O('ptKk'),1)} m.`;
+  t+=` Bruttoala ${fmt(I.bru)} m² (katetut kerrokset); pysäköintitasoja ${fmt(I.ala*I.tasot)} m² → ${I.n?fi(I.m2ap,1):'–'} m²/ap (tehokkaassa talossa 25–30, lyhyessä talossa luiskat ja päätyjen väylät nostavat lukua). Kerroksen ala ${fmt(I.ala)} m²: palo-osasto P1 enintään 3 000 m², avoimessa (≥ 30 % ulkoseinistä pysyvästi auki) 4 500 m², sprinklattuna 24 000 m² (YM 848/2017 taul. 5 ja 927/2020, TARKISTA).`;
+  if(o.katto) t+=' Kattotaso on kattamaton: sinne johtava luiska lämmitetään tai katetaan, muuten 1:10.';
+  t+=' Porras- ja hissikuilut (6 × 5 m) kahdessa nurkassa. Latauspistevalmius jokaiselle paikalle, jos talo palvelee asuinrakennuksia (laki 733/2020, 8 §).';
+  return t+(I.warn.length?' ⚠ '+I.warn.join('; ')+'.':''); }
+
+// ---------- maanpinnan korkeus: Espoo korkeuskäyrät ja -pisteet (WFS), Vantaa korkeuslukemat (WFS) ----------
+const KOR={};   // tontti -> {loading, fail, lines:[{z,p:[[x,y]]}], pts:[[x,y,z]]}
+function parseGmlZ(txt, zProp){ const d=new DOMParser().parseFromString(txt,'text/xml'), out=[];
+  for(const fm of d.getElementsByTagName('gml:featureMember')){ const f=fm.firstElementChild, props={}; let co=null;
+    for(const c of f.children){ const cs=c.getElementsByTagName('gml:coordinates')[0]; if(cs){ if(c.localName!=='labelit' && !co) co=cs.textContent.trim().split(/\s+/).map(s=>s.split(',').map(Number)); } else props[c.localName]=c.textContent.trim(); }
+    if(!co||!co.length) continue; const zp=parseFloat(String(props[zProp]||'').replace(',','.'));
+    out.push({props, co:co.map(q=>[q[0],q[1],isFinite(zp)?zp:q[2]])}); }
+  return out; }
+const korData=()=>{ const k=T&&KOR[T.nimi]; return k&&!k.loading&&!k.fail?k:null; };
+const korTarve=()=>cityOn() && cityOf().korkeus && (WM.base==='korkeus' || S.objs.some(o=>o.hrinne||(o.tyyppi==='ptalo'&&o.luiska==='rinne')));
+async function korFetch(){ if(!korTarve()) return; const key=T.nimi; if(KOR[key]) return; const c=cityOf().korkeus; KOR[key]={loading:true};
+  const xs=[],ys=[]; for(const p of T.kortteli){ const r=R2(p); xs.push(T.origo[0]+r[0]); ys.push(T.origo[1]+r[1]); }
+  const bb=[Math.min(...xs)-40, Math.min(...ys)-40, Math.max(...xs)+40, Math.max(...ys)+40].map(v=>v.toFixed(1)).join(',');
+  const loc=([E,N])=>IR([E-T.origo[0], N-T.origo[1]]);
+  try{ const res={lines:[], pts:[], lahde:c.lahde};
+    if(c.kayra){ const fs=parseGmlZ(await (await fetch(`${c.wfs||cityOf().wfs}?SERVICE=WFS&VERSION=1.0.0&REQUEST=GetFeature&TYPENAME=${c.kayra.type}&BBOX=${bb}`)).text(), c.kayra.z);
+      for(const f of fs) if(f.co.length>1) res.lines.push({z:f.co[0][2], p:f.co.map(q=>loc(q))}); }
+    if(c.piste){ const fs=parseGmlZ(await (await fetch(`${c.wfs||cityOf().wfs}?SERVICE=WFS&VERSION=1.0.0&REQUEST=GetFeature&TYPENAME=${c.piste.type}&BBOX=${bb}`)).text(), c.piste.z);
+      for(const f of fs){ const q=f.co[0], l=loc(q); if(isFinite(q[2])) res.pts.push([l[0],l[1],q[2]]); } }
+    if(c.wcs){ const E0=+bb.split(',')[0], N0=+bb.split(',')[1], E1=+bb.split(',')[2], N1=+bb.split(',')[3], sc=Math.min(1, 200/Math.max(E1-E0,N1-N0));
+      const r=await fetch(`${c.wcs.url}?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=${c.wcs.id}&SUBSET=E(${E0},${E1})&SUBSET=N(${N0},${N1})&FORMAT=image/tiff${sc<1?'&SCALEFACTOR='+sc.toFixed(3):''}`);
+      if(!r.ok) throw new Error('korkeusmalli '+r.status); const G=tiffF32(await r.arrayBuffer()), st=(E1-E0)/G.W, Z=[];
+      for(let j=0;j<G.H;j++){ const row=[]; const R_=G.H-1-j; for(let i=0;i<G.W;i++){ const v=G.z[R_*G.W+i]; row.push(v===G.nd||!isFinite(v)||v<-1000?NaN:v); } Z.push(row); }   // rivi 0 = etelä
+      const x0=E0+st/2, y0=N0+(N1-N0)/G.H/2, sy=(N1-N0)/G.H;
+      res.grid={Z, x0, y0, sx:st, sy}; res.lines=korGridKayrat(Z, 0, 0, 1, 1, ([i,j])=>loc([x0+i*st, y0+j*sy])); res.gen=true; }
+    if(!res.lines.length && res.pts.length){ const L=res.pts.map(q=>q), xs2=L.map(q=>q[0]), ys2=L.map(q=>q[1]); res.lines=korKayrat(L,[Math.min(...xs2),Math.min(...ys2),Math.max(...xs2),Math.max(...ys2)]); res.gen=true; }
+    KOR[key]=res; }
+  catch(e){ KOR[key]={fail:e.message||'haku epäonnistui'}; }
+  if(T && T.nimi===key){ render(); if(typeof korPanel==='function') korPanel(); } }
+// maanpinnan korkeus pisteessä: kahden lähimmän eri korkuisen käyrän välillä lineaarisesti (etäisyyksien suhteessa),
+// korkeuspisteistä neljän lähimmän käänteisellä etäisyyspainotuksella; molempien ollessa saatavilla painotetaan lähempää.
+function korZ(p, k){ k=k||korData(); if(!k) return null; let zl=null, dl=Infinity, zp=null, dp=Infinity;
+  if(k.grid){ const g=k.grid, r=R2(p), E=T.origo[0]+r[0], N=T.origo[1]+r[1], fi_=(E-g.x0)/g.sx, fj=(N-g.y0)/g.sy, i=Math.floor(fi_), j=Math.floor(fj), Z=g.Z;
+    if(j>=0 && i>=0 && j<Z.length-1 && i<Z[0].length-1){ const a=fi_-i, b=fj-j, v=Z[j][i]*(1-a)*(1-b)+Z[j][i+1]*a*(1-b)+Z[j+1][i]*(1-a)*b+Z[j+1][i+1]*a*b; if(isFinite(v)) return v; } }
+  if(k.lines.length){ const dz={}; for(const l of k.lines){ let d=Infinity; for(let i=1;i<l.p.length;i++) d=Math.min(d,segDist(p,l.p[i-1],l.p[i])); const key=l.z.toFixed(2); if(!(key in dz)||d<dz[key].d) dz[key]={z:l.z,d}; }
+    const c=Object.values(dz).sort((a,b)=>a.d-b.d); if(c.length){ const a=c[0], b=c.find(x=>x.z!==a.z); dl=a.d;
+      zl = b && b.d<a.d+60 ? (a.d+b.d>0 ? a.z+(b.z-a.z)*a.d/(a.d+b.d) : a.z) : a.z;
+      if(b){ const c2=c.find(x=>x.z!==a.z && Math.sign(x.z-a.z)!==Math.sign(b.z-a.z)); if(c2 && c2.d<b.d) zl=a.z; } } }   // käyrien välissä: a on paikallinen ääriarvo
+  if(k.pts.length){ const nn=[]; for(const q of k.pts){ const d=Math.hypot(q[0]-p[0],q[1]-p[1]); if(nn.length<4||d<nn[3][0]){ nn.push([d,q[2]]); nn.sort((x,y)=>x[0]-y[0]); if(nn.length>4) nn.pop(); } }
+    let w=0, s=0; for(const [d,z] of nn){ const v=1/Math.pow(d+0.5,2); w+=v; s+=v*z; } zp=s/w; dp=nn[0][0]; }
+  if(zl==null) return zp; if(zp==null) return zl; const wl=1/Math.pow(dl+0.5,2), wp=1/Math.pow(dp+0.5,2); return (zl*wl+zp*wp)/(wl+wp); }
+function korVali(P){ const k=korData(); if(!k||(!k.lines.length&&!k.pts.length)) return null;
+  const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), A=area(P), st=Math.max(1.5, Math.sqrt(A/160)); let mn=Infinity, mx=-Infinity, n=0;
+  const tst=p=>{ const z=korZ(p,k); if(z==null||!isFinite(z)) return; n++; mn=Math.min(mn,z); mx=Math.max(mx,z); };
+  for(let x=Math.min(...xs)+st/2;x<Math.max(...xs);x+=st) for(let y=Math.min(...ys)+st/2;y<Math.max(...ys);y+=st) if(inside([x,y],P)) tst([x,y]);
+  for(const q of P) tst(q);   // kulmat mukaan
+  return n?{min:mn, max:mx, ero:mx-mn, n}:null; }
+// ---------- korkeuskäyrät karttatyylillä: ruskeat käyrät 1 m välein, joka 5. paksumpi, korkeusluku (+m) käyrän suuntaisesti ----------
+// Espoo: kantakartan käyrät (WFS). Vantaa: käyrät lasketaan korkeuslukemista (ruudukko + marching squares), koska valmiita käyriä ei ole.
+function korKayrat(P, bb){ if(P.length<20) return [];   // korkeuspisteistä (Vantaa): IDW-ruudukko → käyrät
+  const B=10, bins={}, key=(x,y)=>Math.floor(x/B)+','+Math.floor(y/B);
+  for(const q of P){ const k=key(q[0],q[1]); (bins[k]=bins[k]||[]).push(q); }
+  const st=Math.max(2, Math.sqrt((bb[2]-bb[0])*(bb[3]-bb[1])/22000));
+  const nx=Math.max(2,Math.ceil((bb[2]-bb[0])/st)+1), ny=Math.max(2,Math.ceil((bb[3]-bb[1])/st)+1), Z=[];
+  for(let j=0;j<ny;j++){ const row=[]; for(let i=0;i<nx;i++){ const x=bb[0]+i*st, y=bb[1]+j*st, gx=Math.floor(x/B), gy=Math.floor(y/B); let nn=[];
+      for(let r=1;r<=4 && nn.length<6;r++){ nn=[]; for(let a=gx-r;a<=gx+r;a++) for(let c=gy-r;c<=gy+r;c++){ const L=bins[a+','+c]; if(L) for(const q of L) nn.push([Math.hypot(q[0]-x,q[1]-y),q[2]]); } }
+      if(!nn.length){ row.push(NaN); continue; } nn.sort((u,v)=>u[0]-v[0]); nn=nn.slice(0,6); let w=0,z=0; for(const [d,v] of nn){ const k=1/Math.pow(d+1,2); w+=k; z+=k*v; } row.push(z/w); }
+    Z.push(row); }
+  return korGridKayrat(Z, bb[0], bb[1], st, 1); }
+// ruudukosta (Z[j][i], x = x0 + i·st, y = y0 + j·st) käyrät marching squares -menetelmällä; tasoitus kierroksia 'smooth' (3 × 3 keskiarvo)
+function korGridKayrat(Z, x0, y0, st, smooth, map){ const ny=Z.length, nx=Z[0].length;
+  let S2=Z; for(let r=0;r<(smooth||0);r++){ const A=S2; S2=A.map((row,j)=>row.map((v,i)=>{ let s=0,n=0; for(let b=-1;b<=1;b++) for(let a=-1;a<=1;a++){ const w=A[j+b]&&A[j+b][i+a]; if(isFinite(w)){ s+=w; n++; } } return n?s/n:NaN; })); }
+  let mn=Infinity, mx=-Infinity; for(const r of S2) for(const v of r) if(isFinite(v)){ mn=Math.min(mn,v); mx=Math.max(mx,v); }
+  const out=[], X=i=>x0+i*st, Y=j=>y0+j*st, M=map||(p=>p);
+  for(let L=Math.ceil(mn); L<=Math.floor(mx); L++){ const seg=[];
+    for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){ const v=[S2[j][i],S2[j][i+1],S2[j+1][i+1],S2[j+1][i]]; if(v.some(q=>!isFinite(q))) continue;
+      const c=[[X(i),Y(j)],[X(i+1),Y(j)],[X(i+1),Y(j+1)],[X(i),Y(j+1)]], e=[];
+      for(let k=0;k<4;k++){ const a=v[k], b=v[(k+1)%4]; if((a<L)!==(b<L)){ const t=(L-a)/(b-a), p=c[k], q=c[(k+1)%4]; e.push([p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])]); } }
+      if(e.length===2) seg.push(e); else if(e.length===4){ seg.push([e[0],e[1]],[e[2],e[3]]); } }
+    const K=p=>p[0].toFixed(3)+','+p[1].toFixed(3), ends={}; seg.forEach((g,n)=>{ for(const p of g) (ends[K(p)]=ends[K(p)]||[]).push(n); }); const used=new Set();
+    for(let n=0;n<seg.length;n++){ if(used.has(n)) continue; used.add(n); const line=[seg[n][0],seg[n][1]];
+      for(const dir of [1,0]){ for(;;){ const p=dir?line[line.length-1]:line[0], nb=(ends[K(p)]||[]).find(m=>!used.has(m)); if(nb==null) break; used.add(nb); const g=seg[nb], q=K(g[0])===K(p)?g[1]:g[0]; if(dir) line.push(q); else line.unshift(q); } }
+      if(line.length>2) out.push({z:L, p:line.map(M), gen:true}); } }
+  return out; }
+// GeoTIFF (pakkaamaton float32, raidat tai tiilet) → {W,H,z,nd}; Helsingin korkeusmalli WCS:stä
+function tiffF32(b){ const dv=new DataView(b), le=dv.getUint16(0)===0x4949, g16=o=>dv.getUint16(o,le), g32=o=>dv.getUint32(o,le);
+  const ifd=g32(4), n=g16(ifd), T={}; for(let i=0;i<n;i++){ const o=ifd+2+i*12; T[g16(o)]={typ:g16(o+2),cnt:g32(o+4),o:o+8}; }
+  const val=(t,i=0)=>{ const x=T[t]; if(!x) return null; const sz=x.typ===3?2:4, base=x.cnt*sz>4?g32(x.o):x.o; return x.typ===3?g16(base+i*2):g32(base+i*4); };
+  const W=val(256), H=val(257); if(val(259)!==1||val(258)!==32||val(339)!==3) throw new Error('korkeusmallin TIFF-muotoa ei tueta'); const z=new Float32Array(W*H);
+  if(T[324]){ const tw=val(322), th=val(323), ta=Math.ceil(W/tw), td=Math.ceil(H/th);
+    for(let ty=0;ty<td;ty++) for(let tx=0;tx<ta;tx++){ const off=val(324,ty*ta+tx); for(let y=0;y<th;y++){ const Y=ty*th+y; if(Y>=H) break; for(let x=0;x<tw;x++){ const Xx=tx*tw+x; if(Xx<W) z[Y*W+Xx]=dv.getFloat32(off+(y*tw+x)*4,le); } } } }
+  else { const rps=val(278)||H, ns=T[273].cnt; for(let s=0;s<ns;s++){ const off=val(273,s); for(let k=0;k<rps*W;k++){ const idx=s*rps*W+k; if(idx>=W*H) break; z[idx]=dv.getFloat32(off+k*4,le); } } }
+  let nd=null; if(T[42113]){ const x=T[42113], base=x.cnt>4?g32(x.o):x.o; nd=parseFloat(new TextDecoder().decode(new Uint8Array(b,base,x.cnt)).replace(/\0/g,'')); }
+  return {W,H,z,nd}; }
+const korFmt=z=>'+'+(Math.abs(z-Math.round(z))<0.05?String(Math.round(z)):fi(z,1));
+function korLabels(l,sw,txt){ // korkeusluvut käyrän suuntaisesti noin 70 m välein (piirroksen mittakaavassa)
+  const Q=l.p.map(sv); let tot=0; const cum=[0]; for(let i=1;i<Q.length;i++){ tot+=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]); cum.push(tot); }
+  const gap=Math.max(VB[2]*0.3, 40), need=sw*txt.length*7; if(tot<need*1.6) return ''; let h='';
+  for(let s=Math.min(tot/2, gap/2); s<tot-need/2; s+=gap){ let i=1; while(i<cum.length-1 && cum[i]<s) i++;
+    const a=Q[i-1], b=Q[i], t=(s-cum[i-1])/Math.max(1e-9,cum[i]-cum[i-1]), x=a[0]+t*(b[0]-a[0]), y=a[1]+t*(b[1]-a[1]);
+    let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI; if(ang>90) ang-=180; if(ang<-90) ang+=180;
+    h+=`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${sw*9.5}" text-anchor="middle" dominant-baseline="middle" fill="#7a4a1e" stroke="var(--panel)" stroke-width="${sw*3}" paint-order="stroke" transform="rotate(${ang.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})" pointer-events="none">${txt}</text>`; }
+  return h; }
+function korSvg(sw){ if(WM.base!=='korkeus') return ''; const k=korData(); if(!k||!k.lines.length) return ''; let h='', lab='';
+  const kaikki=VB[2]<220;   // lähellä kaikki käyrät numeroidaan, kauempana vain joka 5. metri
+  for(const l of k.lines){ const maj=Math.abs(l.z/5-Math.round(l.z/5))<1e-6;
+    h+=`<polyline points="${pts(l.p)}" fill="none" stroke="#9a6233" stroke-width="${sw*(maj?1.5:0.75)}" stroke-linejoin="round" opacity="${maj?0.95:0.8}" pointer-events="none"/>`;
+    if(maj||kaikki) lab+=korLabels(l,sw,korFmt(l.z)); }
+  return h+lab; }
+function korPanel(){ const el=$('kor-res'); if(!el) return; const c=cityOn()&&cityOf();
+  if(!c){ el.innerHTML=''; return; }
+  if(!c.korkeus){ el.innerHTML=`<p class="hint" style="margin:0">${esc(c.korkeusTxt||'Korkeuslukuja ei ole saatavilla.')}</p>`; return; }
+  const k=T&&KOR[T.nimi]; if(!k){ el.innerHTML=`<p class="hint" style="margin:0">Valitse taustakuvaksi "Korkeuserot", niin maanpinnan korkeudet haetaan (${esc(c.korkeus.lahde)}).</p>`; return; }
+  if(k.loading){ el.innerHTML='<p class="hint" style="margin:0">Haetaan korkeustietoja…</p>'; return; }
+  if(k.fail){ el.innerHTML=`<p class="hint bad" style="margin:0">Korkeustietoja ei saatu: ${esc(k.fail)}</p>`; return; }
+  const v=korVali(T.kortteli), rows=S.objs.filter(o=>o.tyyppi==='ptalo'||o.tyyppi==='kansi'||(isMass(o)&&o.halli)).map(o=>{ const w=korVali(o.tyyppi==='ptalo'||o.tyyppi==='kansi'?rectPts(o):hallRect(o)); return `<tr><td>${esc(o.id)}</td><td>${w?`+${fi(w.min,1)} … +${fi(w.max,1)}`:'–'}</td><td>${w?fi(w.ero,1)+' m':'–'}</td></tr>`; }).join('');
+  el.innerHTML=`<p class="hint" style="margin:0 0 4px">Korkeuskäyrät 1 m välein, paksu käyrä 5 m välein; luvut ovat korkeuksia merenpinnasta (N2000, m)${k.gen?(k.grid?', käyrät laskettu korkeusmallista':', käyrät laskettu korkeuslukemista'):''}. Lähennä, niin kaikki käyrät numeroidaan.</p><p class="hint" style="margin:0 0 4px">Maanpinta korttelissa ${v?`<b>+${fi(v.min,1)} … +${fi(v.max,1)} m</b> (korkeusero ${fi(v.ero,1)} m, interpoloitu ${v.n} pisteeseen)`:'– (ei näytteitä)'} · ${esc(k.lahde)}</p>${rows?`<table><tr><th>Kohde</th><th>Maanpinta</th><th>Ero</th></tr>${rows}</table>`:''}`; }
+// rinneratkaisun tarkistus: maaston korkeusero kohteen alueella vs. tarvittava
+function rinneRivit(R){ const out=[];
+  for(const o of S.objs){ let need=null, P=null;
+    if(o.tyyppi==='ptalo' && o.luiska==='rinne'){ need=(ptTasot(o)-1)*O('ptKk'); P=rectPts(o); }
+    else if(o.hrinne && (o.tyyppi==='kansi' || (isMass(o)&&o.halli))){ need=O('korkeus')*Math.max(1,tasoja(o)-1); P=o.tyyppi==='kansi'?rectPts(o):hallRect(o); }
+    if(need==null) continue; const c=cityOn()&&cityOf(), v=c&&c.korkeus?korVali(P):null;
+    out.push([`${o.id}: sisäänajot eri korkeuksilta ilman ramppia (maaston korkeusero ≥ ${fi(need,1)} m)`, v?v.ero>=need-0.2:true,
+      v?`maanpinta alueella +${fi(v.min,1)} … +${fi(v.max,1)} m, ero ${fi(v.ero,1)} m${v.ero>=need-0.2?'':' – ei riitä'}`:'ei korkeuslukuja (TARKISTA Korkeuserot-taustakartalta)']); }
+  return out; }
+// ================= Vapaamuotoiset massat: kulmien muokkaus ja talojen yhdistäminen (lisäys 10.11.2026) =================
+// Talo tai pihakansi voi olla monikulmio (o.poly kohteen omassa kehyksessä: keskipiste cx,cy ja kulma a).
+// Kärjissä on neliökahvat (vedä = siirrä kulmaa), sivujen keskellä pienet ympyrät (vedä = uusi kulma),
+// kaksoisklikkaus tai "Poista valittu kulma" poistaa kulman. "Yhdistä talo" tekee kahdesta talosta yhden muodon
+// (polygon-clipping union), esim. L-talo. Pohja-ala lasketaan monikulmiosta, runkosyvyys arvioidaan
+// suurimmasta sisään mahtuvasta ympyrästä.
+const KARKI=0.5;   // kulmien kohdistus 0,5 m (Shift = 0,1 m)
+let selV=null;     // valittu kulma (indeksi) muokattavassa kohteessa
+const ringClose=P=>[...P,P[0]];
+const massFoot=m=>m.poly?area(rectPts(m)):m.l*m.d;
+const toObj=(o,p)=>{ const t=-o.a*Math.PI/180, c=Math.cos(t), s=Math.sin(t), dx=p[0]-o.cx, dy=p[1]-o.cy; return [dx*c-dy*s, dx*s+dy*c]; };
+// monikulmion rajaavat mitat kohteen kehyksessä (l = pituus, d = syvyys) yhteensopivuuden vuoksi
+function polyNorm(o){ const xs=o.poly.map(p=>p[0]), ys=o.poly.map(p=>p[1]); o.l=Math.round((Math.max(...xs)-Math.min(...xs))*100)/100; o.d=Math.round((Math.max(...ys)-Math.min(...ys))*100)/100; return o; }
+function toPoly(o){ if(o.poly) return; const l=o.l/2, d=o.d/2; o.poly=[[-l,-d],[l,-d],[l,d],[-l,d]]; polyNorm(o); }
+function toRect(o){ if(!o.poly) return; polyNorm(o); const xs=o.poly.map(p=>p[0]), ys=o.poly.map(p=>p[1]), mx=(Math.min(...xs)+Math.max(...xs))/2, my=(Math.min(...ys)+Math.max(...ys))/2;
+  const t=o.a*Math.PI/180; o.cx+=mx*Math.cos(t)-my*Math.sin(t); o.cy+=mx*Math.sin(t)+my*Math.cos(t); delete o.poly; }
+// runkosyvyys (arvio) = suurimman sisään mahtuvan ympyrän halkaisija; välimuisti muodon mukaan
+const DEPTH_C=new Map();
+function polyDepth(o){ if(!o.poly || o.spine) return o.d; const key=JSON.stringify(o.poly); if(DEPTH_C.has(key)) return DEPTH_C.get(key);
+  const P=o.poly, xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const best=(st,xa,xb,ya,yb)=>{ let b=[0,0,0]; for(let x=xa;x<=xb;x+=st) for(let y=ya;y<=yb;y+=st){ const q=[x,y]; if(!inside(q,P)) continue; let m=Infinity; for(let i=0;i<P.length;i++) m=Math.min(m,segDist(q,P[i],P[(i+1)%P.length])); if(m>b[0]) b=[m,x,y]; } return b; };
+  let b=best(1,x0+0.5,x1,y0+0.5,y1); b=best(0.1,b[1]-1,b[1]+1,b[2]-1,b[2]+1).map((v,i)=>i?v:Math.max(v,b[0]));
+  const d=Math.round(b[0]*2*10)/10; if(DEPTH_C.size>200) DEPTH_C.clear(); DEPTH_C.set(key,d); return d; }
+// kahvat: kärjet (v) ja sivujen keskipisteet (m)
+function polyHandles(o,sw){ const P=rectPts(o), r=sw*5.5; let h='';
+  for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length], q=sv([(a[0]+b[0])/2,(a[1]+b[1])/2]);
+    h+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r*0.65}" fill="var(--panel)" stroke="var(--sel)" stroke-width="${sw*1.2}" stroke-dasharray="${sw*2} ${sw*1.5}" data-h="m${i}" style="cursor:copy"><title>Vedä: uusi kulma</title></circle>`; }
+  for(let i=0;i<P.length;i++){ const q=sv(P[i]), s=selV===i;
+    h+=`<rect x="${q[0]-r}" y="${q[1]-r}" width="${2*r}" height="${2*r}" fill="${s?'var(--sel)':'var(--panel)'}" stroke="var(--sel)" stroke-width="${sw*2}" data-h="v${i}" style="cursor:move"><title>Vedä: siirrä kulmaa · kaksoisklikkaus: poista</title></rect>`; }
+  return h; }
+// vedon käsittely (kutsutaan pointermove-käsittelijästä); palauttaa true, jos käsitelty
+function polyDrag(drag,p,ev){ const o=drag.o; if(!o.poly || !/^[vm]\d+$/.test(drag.h)) return false;
+  let i=+drag.h.slice(1);
+  if(drag.h[0]==='m'){ i=i+1; o.poly.splice(i,0,toObj(o,p)); drag.h='v'+i; }   // sivun keskeltä vetäminen lisää kulman
+  const st=ev.shiftKey?0.1:KARKI, q=toObj(o,p).map(v=>Math.round(v/st)*st); o.poly[i]=q; selV=i; polyNorm(o); render(); return true; }
+function poistaKulma(o,i){ if(!o.poly || i==null || o.poly.length<=3){ toast('Monikulmiossa on oltava vähintään kolme kulmaa'); return; } snap(); o.poly.splice(i,1); selV=null; polyNorm(o); render(); }
+// kahden talon yhdistäminen yhdeksi muodoksi
+function yhdistaTalot(a,b){
+  const lam=o=>o.tyyppi==='lamelli' && (!o.poly || o.spine);
+  if(lam(a) && lam(b)){ const r=yhdistaSpine(a,b); if(r.virhe){ toast(r.virhe); return false; } snap();
+    const keep={cx:a.cx,cy:a.cy,a:a.a}; a.spine=r.spine.map(p=>toObj(keep,p).map(v=>Math.round(v*100)/100)); a.viiste=r.viiste; if(b.d!==a.d) toast(`Runkosyvyydeksi jäi ${a.id}:n ${fi(a.d,1)} m (${b.id}: ${fi(b.d,1)} m)`);
+    const eri=b.krs!==a.krs; a.halli=a.halli||b.halli; spineNorm(a); S.objs=S.objs.filter(o=>o!==b); sel=a.id; render();
+    toast(`${b.id} yhdistettiin taloon ${a.id} – vedä kulman vinoneliöstä sisäänpäin, niin kulma viistyy${eri?` (kerrosluvuksi jäi ${ROM[a.krs]||a.krs})`:''}`); return true; }
+  if(typeof polygonClipping==='undefined'){ toast('Yhdistämiskirjasto ei latautunut'); return false; }
+  const U=polygonClipping.union([ringClose(rectPts(a))],[ringClose(rectPts(b))]);
+  if(U.length!==1 || U[0].length!==1){ toast(`${a.id} ja ${b.id} eivät kosketa toisiaan (tai väliin jää aukko) – siirrä ne kiinni toisiinsa ja yritä uudelleen`); return false; }
+  snap(); const R=simplifyRing(U[0][0]); a.poly=R.map(p=>toObj(a,p).map(v=>Math.round(v*100)/100)); polyNorm(a);
+  const eri=b.krs!==a.krs; a.halli=a.halli||b.halli; if(!a.hlev && b.hlev) a.hlev=b.hlev;
+  S.objs=S.objs.filter(o=>o!==b); sel=a.id; selV=null; render();
+  toast(`${b.id} yhdistettiin taloon ${a.id}${eri?` – kerrosluvuksi jäi ${a.id}:n ${ROM[a.krs]||a.krs} (${b.id}: ${ROM[b.krs]||b.krs})`:''}`); return true; }
+
+// ================= Taitettu lamelli: vakioleveys, kulmia voi viistää (lisäys 10.11.2026) =================
+// Talo = keskilinja o.spine (kohteen kehyksessä) + runkosyvyys o.d. Kulmissa o.viiste[i] (m): kulma oikaistaan
+// viistoksi osaksi, jolloin talon leveys pysyy samana (kuten kaavan L-rakennusalassa). Pohja (o.poly) johdetaan
+// keskilinjasta: sivut siirretään d/2 kummallekin puolelle ja kulmat leikataan jiiriin.
+// Taitettu talo syntyy "Yhdistä taloon" -toiminnolla kahdesta lamellista (keskilinjojen leikkaus = kulma).
+const v2=(a,b)=>[b[0]-a[0],b[1]-a[1]], vlen=v=>Math.hypot(v[0],v[1]), vunit=v=>{ const L=vlen(v)||1; return [v[0]/L,v[1]/L]; };
+function spineEff(o){ const P=o.spine, V=o.viiste||[], E=[P[0]];   // viisteet auki: kulma korvataan kahdella pisteellä
+  for(let i=1;i<P.length-1;i++){ const ui=vunit(v2(P[i-1],P[i])), uo=vunit(v2(P[i],P[i+1])), c=Math.max(0,Math.min(V[i]||0, vlen(v2(P[i-1],P[i]))-0.5, vlen(v2(P[i],P[i+1]))-0.5));
+    if(c>0.01) E.push([P[i][0]-ui[0]*c,P[i][1]-ui[1]*c],[P[i][0]+uo[0]*c,P[i][1]+uo[1]*c]); else E.push(P[i]); }
+  E.push(P[P.length-1]); return E; }
+function offsetSide(E,h){ const pts=[], seg=[]; for(let i=0;i+1<E.length;i++){ const u=vunit(v2(E[i],E[i+1])), n=[-u[1]*h,u[0]*h]; seg.push([[E[i][0]+n[0],E[i][1]+n[1]],[E[i+1][0]+n[0],E[i+1][1]+n[1]]]); }
+  pts.push(seg[0][0]);
+  for(let i=1;i<seg.length;i++){ const [p1,p2]=seg[i-1], [p3,p4]=seg[i], d=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]);
+    if(Math.abs(d)<1e-9){ pts.push(p3); continue; } const t=((p1[0]-p3[0])*(p3[1]-p4[1])-(p1[1]-p3[1])*(p3[0]-p4[0]))/d; pts.push([p1[0]+t*(p2[0]-p1[0]), p1[1]+t*(p2[1]-p1[1])]); }
+  pts.push(seg[seg.length-1][1]); return pts; }
+function spineNorm(o){ const E=spineEff(o), h=o.d/2; o.poly=[...offsetSide(E,h), ...offsetSide(E,-h).reverse()].map(p=>p.map(v=>Math.round(v*100)/100));
+  o.l=Math.round(o.spine.slice(1).reduce((z,p,i)=>z+vlen(v2(o.spine[i],p)),0)*100)/100;   // keskilinjan pituus
+  o.viiste=(o.viiste||[]).slice(0,o.spine.length); while(o.viiste.length<o.spine.length) o.viiste.push(0); o.viiste[0]=0; o.viiste[o.spine.length-1]=0; return o; }
+const toWorld=(o,q)=>{ const t=o.a*Math.PI/180, c=Math.cos(t), s=Math.sin(t); return [o.cx+q[0]*c-q[1]*s, o.cy+q[0]*s+q[1]*c]; };
+function spineWorld(o){ return o.spine?o.spine.map(q=>toWorld(o,q)):[toWorld(o,[-o.l/2,0]),toWorld(o,[o.l/2,0])]; }
+// kahvat: päädyt (neliö: pidennä/lyhennä siipeä), kulmat (vinoneliö: vedä viistoksi)
+function spineHandles(o,sw){ const P=o.spine, r=sw*6; let h='';
+  for(const i of [0,P.length-1]){ const q=sv(toWorld(o,P[i])); h+=`<rect x="${q[0]-r}" y="${q[1]-r}" width="${2*r}" height="${2*r}" fill="var(--panel)" stroke="var(--sel)" stroke-width="${sw*2}" data-h="e${i}" style="cursor:move"><title>Vedä: siiven pituus</title></rect>`; }
+  for(let i=1;i<P.length-1;i++){ const ui=vunit(v2(P[i-1],P[i])), uo=vunit(v2(P[i],P[i+1])), c=Math.min(o.viiste[i]||0, vlen(v2(P[i-1],P[i]))-0.5, vlen(v2(P[i],P[i+1]))-0.5);
+    const m=[P[i][0]+(uo[0]-ui[0])*c/2, P[i][1]+(uo[1]-ui[1])*c/2], q=sv(toWorld(o,m));
+    h+=`<polygon points="${q[0]},${q[1]-r*1.3} ${q[0]+r*1.3},${q[1]} ${q[0]},${q[1]+r*1.3} ${q[0]-r*1.3},${q[1]}" fill="var(--sel)" stroke="var(--panel)" stroke-width="${sw}" data-h="j${i}" style="cursor:nwse-resize"><title>Vedä sisäänpäin: kulma viistoksi (leveys säilyy)</title></polygon>`; }
+  return h; }
+function spineDrag(drag,p,ev){ const o=drag.o; if(!o.spine || !/^[ej]\d+$/.test(drag.h)) return false;
+  const i=+drag.h.slice(1), P=o.spine, q=toObj(o,p), st=ev.shiftKey?0.1:KARKI, sn=v=>Math.round(v/st)*st;
+  if(drag.h[0]==='e'){ const j=i===0?1:P.length-2, u=vunit(v2(P[j],P[i])), L=Math.max(2,sn((q[0]-P[j][0])*u[0]+(q[1]-P[j][1])*u[1]));   // siiven suunta säilyy
+    P[i]=[Math.round((P[j][0]+u[0]*L)*100)/100, Math.round((P[j][1]+u[1]*L)*100)/100]; }
+  else { const ui=vunit(v2(P[i-1],P[i])), uo=vunit(v2(P[i],P[i+1])), w=[(uo[0]-ui[0])/2,(uo[1]-ui[1])/2], ww=w[0]*w[0]+w[1]*w[1]; if(ww<1e-6) return true;   // suora kohta: ei viistettävää
+    const c=((q[0]-P[i][0])*w[0]+(q[1]-P[i][1])*w[1])/ww; o.viiste[i]=Math.max(0,sn(c)); }
+  spineNorm(o); render(); return true; }
+// kahden lamellin yhdistäminen taitetuksi lamelliksi: lähimmät päädyt, kulma keskilinjojen leikkauksessa
+function yhdistaSpine(a,b){ const A=spineWorld(a), B=spineWorld(b), d2=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+  const VA=a.spine?(a.viiste||[]):A.map(()=>0), VB=b.spine?(b.viiste||[]):B.map(()=>0), rv=v=>[...v].reverse();   // aiemmat viisteet säilyvät
+  const opts=[[A,B,VA,VB],[A,rv(B),VA,rv(VB)],[rv(A),B,rv(VA),VB],[rv(A),rv(B),rv(VA),rv(VB)]].map(([x,y,vx,vy])=>({x,y,vx,vy,d:d2(x[x.length-1],y[0])})).sort((p,q)=>p.d-q.d);
+  const {x,y,vx,vy,d}=opts[0]; if(d>Math.max(a.d,b.d)*1.6) return {virhe:`${a.id} ja ${b.id} eivät ole päädyistään vierekkäin (päätyjen väli ${fi(d,1)} m) – siirrä talot kulmaan kiinni toisiinsa`};
+  const p1=x[x.length-2], p2=x[x.length-1], p3=y[0], p4=y[1], den=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]);
+  let S2, V2; if(Math.abs(den)<1e-6){ S2=[...x,...y.slice(1)]; V2=[...vx.slice(0,-1),0,...vy.slice(1)]; }   // samansuuntaiset: jatketaan suoraan
+  else { const t=((p1[0]-p3[0])*(p3[1]-p4[1])-(p1[1]-p3[1])*(p3[0]-p4[0]))/den, C=[p1[0]+t*(p2[0]-p1[0]), p1[1]+t*(p2[1]-p1[1])]; S2=[...x.slice(0,-1),C,...y.slice(1)]; V2=[...vx.slice(0,-1),0,...vy.slice(1)]; }
+  return {spine:S2, viiste:V2}; }
+// ================= Vaihe 3: massoittelugeneraattori – yksi luonnos tavoitetehokkuudella =================
+// Ei tekoälyä: säännöt ja järjestelmällinen haku. Lamellit kehyksen suuntaisesti rakennusalan sisälle rinnakkain,
+// rakennusväli ≥ vali ja mieluiten ≥ H, kerrosluku kmin–kmax, runkosyvyys oletusten rajoissa. Pistetalot vaihtoehtona.
+// Kokeillaan suunnat (korttelin pisimmät reunat), runkosyvyydet, välit, rivien siirrot, kerrosluvut ja pysäköinti
+// (piha, halli talon alla (+ piha), pihakansi + ramppi). Pisteytys calc():llä ja tarkistuksilla.
+const GEN={LMAX:60, LMIN:20, PIHAVARA:2};
+function genFrame(a){ const K=T.kortteli, ox=K.reduce((z,p)=>z+p[0],0)/K.length, oy=K.reduce((z,p)=>z+p[1],0)/K.length;
+  const t=a*Math.PI/180, c=Math.cos(t), s=Math.sin(t);
+  return {a, toF:p=>[(p[0]-ox)*c+(p[1]-oy)*s, -(p[0]-ox)*s+(p[1]-oy)*c], toW:(u,v)=>[ox+u*c-v*s, oy+u*s+v*c]}; }
+function lineInts(F,v){ const xs=[]; for(let i=0;i<F.length;i++){ const p=F[i], q=F[(i+1)%F.length]; if((p[1]>v)!==(q[1]>v)) xs.push(p[0]+(v-p[1])*(q[0]-p[0])/(q[1]-p[1])); }
+  xs.sort((a,b)=>a-b); const out=[]; for(let i=0;i+1<xs.length;i+=2) out.push([xs[i],xs[i+1]]); return out; }
+function intersectInts(A,B){ const out=[]; for(const [a0,a1] of A) for(const [b0,b1] of B){ const lo=Math.max(a0,b0), hi=Math.min(a1,b1); if(hi>lo) out.push([lo,hi]); } return out; }
+function stripInts(F,va,vb){ const n=Math.max(2,Math.ceil((vb-va)/1.5)+1); let I=null;   // varmuusvara 0,1 m, jotta reunalla olevat nurkat ovat sisällä
+  for(let i=0;i<n;i++){ const v=va-0.1+(vb-va+0.2)*i/(n-1); const L=lineInts(F,v); I=I?intersectInts(I,L):L; if(!I.length) return []; }
+  return I.map(([a,b])=>[a+0.1,b-0.1]).filter(([a,b])=>b>a); }
+function genAngles(){ const K=T.kortteli, m={}; for(let i=0;i<K.length;i++){ const a=K[i], b=K[(i+1)%K.length], L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI; ang=((ang%180)+180)%180; const k=Math.round(ang/5)*5%180; m[k]=(m[k]||0)+L; }
+  const top=Object.entries(m).sort((x,y)=>y[1]-x[1]).map(x=>+x[0]); const out=[];
+  for(const a of top){ if(out.every(b=>Math.abs(((a-b+90)%180+180)%180-90)>12)) out.push(a); if(out.length>=3) break; }
+  return out.length?out:[0]; }
+// rakennukset riveihin: tyyppi lamelli (syvyys d) tai piste (sivu d); palauttaa massat paikallisessa kehyksessä
+function genMasses(fr, RA, tyyppi, d, g, off){ const F=RA.map(fr.toF), vs=F.map(p=>p[1]), v0=Math.min(...vs), v1=Math.max(...vs), out=[];
+  for(let v=v0+off+d/2; v+d/2<=v1+1e-6; v+=d+g){ const I=stripInts(F,v-d/2,v+d/2);
+    for(const [ua,ub] of I){ const L=ub-ua;
+      if(tyyppi==='lamelli'){ if(L<GEN.LMIN) continue; const n=Math.ceil((L+O('vali'))/(GEN.LMAX+O('vali'))), l=(L-(n-1)*O('vali'))/n; if(l<GEN.LMIN) continue;
+        for(let i=0;i<n;i++) out.push({u:ua+l/2+i*(l+O('vali')), v, l, d, rivi:v}); }
+      else { const n=Math.floor((L+g)/(d+g)); if(n<1) continue; const used=n*d+(n-1)*g, s0=ua+(L-used)/2;
+        for(let i=0;i<n;i++) out.push({u:s0+d/2+i*(d+g), v, l:d, d, rivi:v}); } } }
+  return out; }
+const genObj=(fr,m,o)=>{ const C=fr.toW(m.u,m.v); return {cx:Math.round(C[0]*100)/100, cy:Math.round(C[1]*100)/100, a:Math.round(fr.a*100)/100, l:Math.round(m.l*10)/10, d:m.d, ...o}; };
+// kerrosluku ja ylin kerros tavoitteeseen; liian suuri pohja-ala lyhentää lamelleja
+function genFloors(ms, tyyppi, target){ const ker=O('kerroin'), kmin=O('kmin'), kmax=O('kmax'); let foot=ms.reduce((z,m)=>z+m.l*m.d,0); if(!foot) return null;
+  let f=target/(foot*ker), k, y=1;
+  if(f>kmax){ k=kmax; y=1; }
+  else { k=Math.max(kmin,Math.ceil(f-1e-9)); y=f-(k-1);
+    if(y<0.5){ y=0.5; const sc=f/(k-0.5); if(tyyppi==='lamelli'){ for(const m of ms) m.l=Math.max(GEN.LMIN,m.l*sc); } else { const keep=Math.max(1,Math.round(ms.length*sc)); ms.splice(keep); }
+      foot=ms.reduce((z,m)=>z+m.l*m.d,0); y=Math.min(1,Math.max(0.5,target/(foot*ker)-(k-1))); } }
+  return {k, y:Math.round(y*100)/100}; }
+function genEval(objs){ S.objs=objs; const R=calc(); return R; }
+// kerrosluku uudelleen, kun sisärampit ovat vähentäneet bruttoalaa (kaikille taloille sama kerrosluku)
+function genRetune(objs, target){ const ms=objs.filter(isMass), ramps=objs.filter(o=>o.tyyppi==='ramppi'); if(!ms.length) return;
+  const foot=ms.reduce((z,m)=>z+m.l*m.d,0); let rIn=0; for(const m of ms) for(const r of ramps) rIn+=clipArea(rectPts(r),rectPts(m));
+  const f=(target/O('kerroin')+rIn)/foot; if(f>O('kmax')+1e-9 || f<O('kmin')-0.5) return;
+  const k=Math.max(O('kmin'),Math.ceil(f-1e-9)), y=Math.min(1,Math.max(0.5,f-(k-1))); for(const m of ms){ m.krs=k; m.ylin=Math.round(y*100)/100; } }
+function genRed(R){ const r=[]; if(R.rmin<-1e-6) r.push('rakennusala'); if(R.masses.length>1 && R.vmin<O('vali')-1e-6) r.push('rakennusväli'); if(!R.parkOk) r.push('pysäköinti päällekkäin');
+  if(!R.rampOk) r.push('ramppi'); if(!(R.kkOk&&R.syvOk)) r.push('kerrosluku/runkosyvyys'); if(R.piha<R.le) r.push('le-tarve'); return r; }
+function genScore(R, target, kustannus){ const miss=Math.abs(R.kem-target)/target, def=Math.max(0,R.tarve-R.tarj)/Math.max(1,R.tarve), red=genRed(R).length;
+  const H=R.pairs.filter(p=>p[2]<p[3]).length/Math.max(1,R.pairs.length);
+  return -10*miss-6*def-3*red-0.6*H+R.piha/T.A-kustannus; }
+// pysäköinti: pihakentät rivien väleihin ja reunoille (ulkoreunat ensin)
+function genPiha(fr, ms, need, objs){ if(need<=0) return 0; const K=T.kortteli.map(fr.toF), vs=K.map(p=>p[1]), V0=Math.min(...vs), V1=Math.max(...vs);
+  const rows=[...new Set(ms.map(m=>m.rivi))].sort((a,b)=>a-b), d=ms[0]?ms[0].d:0, gaps=[];
+  gaps.push([V0, rows.length?rows[0]-d/2-GEN.PIHAVARA:V1, 0]); if(rows.length) gaps.push([rows[rows.length-1]+d/2+GEN.PIHAVARA, V1, 0]);
+  for(let i=0;i+1<rows.length;i++) gaps.push([rows[i]+d/2+GEN.PIHAVARA, rows[i+1]-d/2-GEN.PIHAVARA, 1]);
+  gaps.sort((a,b)=>a[2]-b[2]||(b[1]-b[0])-(a[1]-a[0]));
+  const D2=2*O('apD')+O('vayla'), D1=O('apD')+O('vayla'); let got=0, n=0;
+  for(const [va,vb] of gaps){ if(got>=need) break; const H=vb-va; const D=H>=D2?D2:H>=D1?D1:0; if(!D) continue;
+    // ulkoreunalla kenttä reunaa vasten, rivien välissä keskellä
+    const vc=va===V0?vb-D/2:vb===V1?va+D/2:(va+vb)/2, I=stripInts(K,vc-D/2,vc+D/2).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))[0]; if(!I) continue;
+    const rowsN=D===D2?2:1, maxN=Math.floor((I[1]-I[0])/O('apL')), nn=Math.min(maxN, Math.ceil((need-got)/rowsN)); if(nn<2) continue;
+    const L=nn*O('apL'), u=I[0]+L/2; n++; objs.push(genObj(fr,{u,v:vc,l:L,d:D},{id:'P'+n, tyyppi:'piha'})); got+=nn*rowsN; }
+  return got; }
+function genRamp(fr, m, id){ const R={l:Math.ceil(rampNeed(true)*2)/2, d:O('rampL')};   // lyhin sallittu katettu ramppi if(m.l<R.l+1 || m.d<R.d+1) return null;
+  return genObj(fr,{u:m.u+m.l/2-R.l/2-0.5, v:m.v+m.d/2-R.d/2-0.5, l:R.l, d:R.d},{id, tyyppi:'ramppi'}); }
+function genParking(fr, base, ms, mode, target){ // base = talot objekteina, ms = kehyksen massat (samassa järjestyksessä)
+  const objs=JSON.parse(JSON.stringify(base)); let R=genEval(objs), need=R.tarve, kust=0;
+  if(mode==='piha'){ genPiha(fr,ms,need,objs); }
+  else if(mode==='halli'||mode==='halli+piha'){ kust=0.02; const ord=ms.map((m,i)=>i).filter(i=>base[i].tyyppi==='lamelli').sort((a,b)=>ms[b].l-ms[a].l); let cap=0, r=0;
+    for(const i of ord){ if(cap>=need) break; const o=objs[i]; o.halli=true; o.hlev=Math.max(16,o.d); const rp=genRamp(fr,ms[i],'RP'+(++r)); if(!rp) { o.halli=false; continue; } objs.push(rp);
+      genRetune(objs,target); S.objs=objs; cap+=hallLayout(o,objs).n; need=genEval(objs).tarve; }
+    if(mode==='halli+piha'){ R=genEval(objs); genPiha(fr,ms,R.tarve-R.tarj,objs); } }
+  else if(mode==='kansi'){ kust=0.04; const K=T.kortteli.map(fr.toF), rows=[...new Set(ms.map(m=>m.rivi))].sort((a,b)=>a-b); if(!rows.length) return null;
+    const d=ms[0].d; let va=rows[0]-d/2, vb=rows[rows.length-1]+d/2; const D2=2*O('apD')+O('vayla'); if(vb-va<D2){ const vs=K.map(p=>p[1]); vb=Math.min(Math.max(...vs), va+D2); }
+    const I=stripInts(K,va,vb).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))[0]; if(!I) return null;
+    const host=ms.map((m,i)=>i).filter(i=>base[i].tyyppi==='lamelli').sort((a,b)=>ms[b].l-ms[a].l)[0]; const rp=host!=null?genRamp(fr,ms[host],'RP1'):null; if(!rp) return null; objs.push(rp);
+    genRetune(objs,target); need=genEval(objs).tarve;
+    const k={id:'K1', tyyppi:'kansi'}; const mk=(u0,u1)=>genObj(fr,{u:(u0+u1)/2, v:(va+vb)/2, l:u1-u0, d:vb-va},k);
+    // pituus tarpeen mukaan: kansi lyhenee rampin vastakkaisesta päästä
+    const rU=fr.toF([rp.cx,rp.cy])[0], fromHi=rU>(I[0]+I[1])/2; let lo=Math.min(20,I[1]-I[0]), hi=I[1]-I[0];
+    const cap=L=>{ S.objs=objs; const o=fromHi?mk(I[1]-L,I[1]):mk(I[0],I[0]+L); return deckLayout(o,objs.filter(isMass),objs).n; };
+    if(cap(hi)>=need){ for(let i=0;i<14;i++){ const m=(lo+hi)/2; if(cap(m)>=need) hi=m; else lo=m; } }
+    const L=Math.ceil(hi*2)/2; objs.push(fromHi?mk(I[1]-L,I[1]):mk(I[0],I[0]+L)); }
+  R=genEval(objs); return {objs, R, kust}; }
+// koko haku; palauttaa {objs, R, info, raportti}
+async function generoi(opt){ const target=opt.kem || opt.e*T.A, keepS=JSON.parse(JSON.stringify(S)), t0=performance.now();
+  const modes=opt.mode&&opt.mode!=='kaikki'?[opt.mode]:['piha','halli','halli+piha','kansi'];
+  const RA=raPoly(), kk=O('kk'), vali=O('vali'), cand=[];
+  const depths=[...new Set([O('lamMin')+2, (O('lamMin')+O('lamMax'))/2, O('lamMax')-1.5].map(x=>Math.round(Math.min(O('lamMax'),Math.max(O('lamMin'),x))*2)/2))];
+  const sides=[...new Set([O('pisMin')+2, (O('pisMin')+O('pisMax'))/2].map(x=>Math.round(Math.min(O('pisMax'),Math.max(O('pisMin'),x)))))];
+  let maxKem=0;
+  try{
+    for(const a of genAngles()){ const fr=genFrame(a);
+      for(const tyyppi of opt.piste===false?['lamelli']:['lamelli','piste']) for(const d of tyyppi==='lamelli'?depths:sides)
+        for(let k=O('kmin');k<=O('kmax');k++) for(const g of [...new Set([vali, Math.max(vali,k*kk)])]) for(const off of [0,(d+g)/3,2*(d+g)/3]){
+          const ms=genMasses(fr,RA,tyyppi,d,g,off); if(!ms.length) continue; const fl=genFloors(ms,tyyppi,target); if(!fl) continue;
+          const base=ms.map((m,i)=>genObj(fr,m,{id:'R'+(i+1), tyyppi, krs:fl.k, ylin:fl.y, halli:false, hlev:null}));
+          const R=genEval(base); maxKem=Math.max(maxKem, genRed(R).filter(x=>x!=='le-tarve').length?0:R.kem);
+          cand.push({fr, ms, base, tyyppi, d, g, k:fl.k, s:genScore(R,target,tyyppi==='piste'?0.3:0)}); } }
+    cand.sort((x,y)=>y.s-x.s); const top=cand.slice(0,14); let best=null, n=0, bestPiha=null;
+    for(const c of top) for(const mode of modes){ const P=genParking(c.fr,c.base,c.ms,mode,target); if(!P) continue; n++;
+      const s=genScore(P.R,target,P.kust+(c.tyyppi==='piste'?0.3:0)); const it={...c, mode, objs:P.objs, R:P.R, s};
+      if(!best||s>best.s) best=it; if(mode==='piha' && (!bestPiha||s>bestPiha.s)) bestPiha=it;
+      if(n%6===0) await new Promise(r=>setTimeout(r,0)); }
+    if(!best) return {objs:null, raportti:['Rakennusalalle ei mahtunut yhtään rakennusta oletusten rajoissa (runkosyvyys, rakennusväli, rajaetäisyydet).'], ehdokkaita:cand.length};
+    // raportti: mitä ei saavutettu
+    const R=best.R, rap=[], MODE={piha:'pihapaikat', halli:'halli talon alla', 'halli+piha':'halli talon alla + pihapaikat', kansi:'pihakansi + ramppi'};
+    rap.push(`Valittu: ${best.tyyppi==='piste'?'pistetalot riveissä':'lamellit'}, pituussuunta ${Math.round(((90-(best.fr.a+T.ang))%180+180)%180)}° pohjoisesta myötäpäivään, ${R.masses.length} kpl, ${best.tyyppi==='piste'?'sivu':'runkosyvyys'} ${fi(best.d,1)} m, ${ROM[best.k]} krs, rakennusväli ${fi(best.g,1)} m, pysäköinti: ${MODE[best.mode]}.`);
+    rap.push(`Tulos: ${fmt(R.kem)} k-m² (e ${fi(R.e)}), tavoite ${fmt(target)} k-m² (e ${fi(target/T.A)}); autopaikat ${R.tarj} / ${R.tarve}; piha ${fmt(R.piha)} m².`);
+    if(R.kem<target*0.97) rap.push(`Tavoite ei mahdu: tehokkuus ${fi(target/T.A)} vaatisi ${fmt(target)} k-m², suurin löydetty ilman punaisia tarkistuksia ${fmt(maxKem)} k-m² (e ${fi(maxKem/T.A)}). Rajoittavat: rakennusala, kerrosluku enintään ${ROM[O('kmax')]}, rakennusväli ≥ ${fi(vali,0)} m.`);
+    if(R.kem>target*1.03) rap.push(`Kerrosala ylittää tavoitteen ${fmt(R.kem-target)} k-m²:llä (lyhin sallittu lamelli ${GEN.LMIN} m, kerrosluku vähintään ${ROM[O('kmin')]}).`);
+    if(R.tarj<R.tarve) rap.push(`Autopaikat eivät riitä: ${R.tarj} / ${R.tarve}. Tarvitaan kevyempi normi, lisää kantta tai halli.`);
+    if(best.mode!=='piha' && bestPiha && bestPiha.R.tarj<bestPiha.R.tarve) rap.push(`Pihapaikat eivät riitä (${bestPiha.R.tarj} / ${bestPiha.R.tarve}), joten pysäköinti vaatii ${best.mode==='kansi'?'pihakannen':'hallin'}.`);
+    const red=genRed(R); if(red.length) rap.push('Punaiset tarkistukset: '+red.join(', ')+'.');
+    const Hf=R.pairs.filter(p=>p[2]<p[3]); if(Hf.length) rap.push(`Rakennusväli ≥ H ei toteudu ${Hf.length} parilla (tavoite, ei pakollinen).`);
+    rap.push(`Kokeiltu ${cand.length} massoittelua ja ${n} pysäköintiratkaisua (${Math.round(performance.now()-t0)} ms). Luonnos korvasi aiemmat kohteet – Kumoa palauttaa ne.`);
+    return {objs:best.objs, R, raportti:rap, ehdokkaita:cand.length, valinta:{a:best.fr.a, tyyppi:best.tyyppi, d:best.d, g:best.g, k:best.k, mode:best.mode}};
+  } finally { S=keepS; } }
+// ---------- käyttöliittymä ----------
+function genOpen(){ const d=$('gen'); const R=calc(); if(!$('gen-e').value) $('gen-e').value=fi(Math.max(0.3,R.e||0.8)).replace(',','.'); $('gen-out').innerHTML=''; if(!d.open) d.showModal(); }
+async function genRun(){ const lajit=$('gen-laji').value, v=parseFloat(String($('gen-e').value).replace(',','.')); if(!(v>0)){ $('gen-out').innerHTML='<p class="hint bad">Anna tavoite.</p>'; return; }
+  const opt={mode:$('gen-mode').value, piste:$('gen-piste').checked}; if(lajit==='kem') opt.kem=v; else opt.e=v;
+  $('gen-run').disabled=true; $('gen-out').innerHTML='<p class="hint">Haetaan luonnosta…</p>';
+  try{ const g=await generoi(opt);
+    if(g.objs){ snap(); S.objs=g.objs; $('plan-name').value=`Luonnos ${opt.kem?fmt(opt.kem)+' k-m²':'e '+fi(opt.e)}`; S.gen={tavoite:opt.kem?{kem:opt.kem}:{e:opt.e}, mode:opt.mode, raportti:g.raportti, pvm:new Date().toISOString()}; sel=null; render(); }
+    $('gen-out').innerHTML=`<ul class="genrap">${g.raportti.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`; if(g.objs) toast('Luonnos tehty – muokkaa sitä normaalisti'); }
+  catch(e){ $('gen-out').innerHTML=`<p class="hint bad">Luonnos epäonnistui: ${esc(e.message)}</p>`; }
+  $('gen-run').disabled=false; }
+function genRaportti(){ const el=$('gen-raportti'); if(!el) return; const g=S&&S.gen; el.innerHTML=g&&g.raportti?`<h3>Luonnos tehokkuudella</h3><ul class="genrap">${g.raportti.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''; }
+function genInit(){ $('gen-open').onclick=genOpen; $('gen-run').onclick=genRun; $('gen-close').onclick=()=>$('gen').close();
+  $('gen').addEventListener('click',e=>{ if(e.target===$('gen')) $('gen').close(); });
+  $('gen-laji').onchange=e=>{ const R=calc(); $('gen-e').value=e.target.value==='kem'?Math.round(R.kem||T.A):fi(R.e||0.8).replace(',','.'); $('gen-e').step=e.target.value==='kem'?100:0.05; }; }
+// ================= Pihatoimintojen mitoitus (lisäys 9.11.2026) =================
+// Arvio pihan toimintojen tilantarpeesta oletuksista. Lähteet: kaavamääräys (le, m²/asunto) ja ohjeena
+// Helsinkiläinen kerrostalopiha (Helsingin kaupunkisuunnitteluvirasto 2007:5), joka perustuu RT-suosituksiin.
+// Ohjeet eivät ole sitovia; tehokkailla tonteilla kaikki toiminnot eivät ohjeen mitoilla mahdu.
+function porrashuoneet(R){ return R.masses.reduce((z,m)=>z+(m.tyyppi==='piste'?1:Math.max(1,Math.ceil((m.poly?massFoot(m)/Math.max(6,polyDepth(m)):m.l)/O('porrasL')-1e-9))),0); }
+function pihaTarve(R){ const as=R.as, pp=R.pp, ph=porrashuoneet(R), sarjat=as>0?Math.max(1,Math.ceil(as/60)):0;
+  const rivit=[
+    {t:'Leikki ja oleskelu', m2:O('le')*as, peruste:`${fi(O('le'),0)} m²/as × ${as} as`, lahde:oLahde(OD.le)},
+    {t:'Jätekatos', m2:O('jateM2')*as, peruste:`${fi(O('jateM2'))} m²/as`, lahde:oLahde(OD.jateM2)},
+    {t:'Pyöräpaikat pihalla', m2:pp*O('ppPiha')/100*O('ppM2'), peruste:`${fi(O('ppPiha'),0)} % × ${pp} pp × ${fi(O('ppM2'),1)} m²`, lahde:oLahde(OD.ppPiha)},
+    {t:'Pelastuspaikat', m2:ph*O('pelM2'), peruste:`${ph} porrashuonetta (arvio) × ${fi(O('pelM2'),0)} m²`, lahde:oLahde(OD.pelM2)},
+    {t:'Kuivaus ja tomutus', m2:sarjat*O('kuivM2'), peruste:`${sarjat} × ${fi(O('kuivM2'),1)} m² (1 / 60 as)`, lahde:oLahde(OD.kuivM2)}];
+  const yht=rivit.reduce((z,r)=>z+r.m2,0), leRT=O('leRT')/100*R.kem;
+  return {rivit, yht, leRT, ph}; }
+function pihaErittely(R){ const el=$('piha-erittely'); if(!el) return; const P=pihaTarve(R);
+  el.innerHTML=`<h3>Pihan toiminnot (arvio)</h3><div style="overflow-x:auto"><table><tr><th>Toiminto</th><th>m²</th><th>Peruste</th></tr>
+    ${P.rivit.map(r=>`<tr title="${esc(r.lahde)}"><td>${r.t}</td><td>${fmt(r.m2)}</td><td style="text-align:left;font-size:12px">${esc(r.peruste)}</td></tr>`).join('')}
+    <tr><td><b>Yhteensä</b></td><td><b>${fmt(P.yht)}</b></td><td style="text-align:left;font-size:12px">piha ${fmt(R.piha)} m² (kannella ${fmt(R.kansiAla)}) → ${R.piha>=P.yht?'mahtuu, vapaata '+fmt(R.piha-P.yht)+' m²':'<span class="bad">ei mahdu ('+fmt(P.yht-R.piha)+' m²)</span>'}</td></tr></table></div>
+    <p class="hint">Leikkialue RT-suosituksella ${fmt(P.leRT)} m² (${fi(O('leRT'),0)} m² / 100 k-m²) vs. kaava/oletus ${fmt(O('le')*R.as)} m². Lisäksi pelastustie (leveys 3,5 m, talvikunnossapito), leikkipaikka alle 50 m ulko-ovista ja jätekatos ≥ 15 m leikistä. Lähde: Helsinkiläinen kerrostalopiha (2007, RT-suositukset, ei sitova); arvot muutettavissa Oletukset-välilehdellä.</p>`; }
+// ================= Vaihe 4: PDF-vienti (A3 vaaka) jsPDF + svg2pdf.js =================
+// Kirjastot ladataan vasta, kun PDF tehdään (kiinteät versiot CDN:stä).
+const PDF_LIB=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js'];
+function loadScript(src){ return new Promise((ok,ko)=>{ if([...document.scripts].some(s=>s.src===src)) return ok(); const s=document.createElement('script'); s.src=src; s.onload=()=>ok(); s.onerror=()=>ko(new Error('kirjasto ei latautunut: '+src.split('/').pop())); document.head.appendChild(s); }); }
+async function pdfLibs(){ if(!(window.jspdf&&window.jspdf.jsPDF)) await loadScript(PDF_LIB[0]); if(!window.jspdf.jsPDF.API.svg) await loadScript(PDF_LIB[1]); return window.jspdf.jsPDF; }
+// PDF:n vakiofontit (WinAnsi) eivät tunne kaikkia merkkejä: korvataan
+const pdfTxt=s=>String(s??'').replace(/²/g,'2').replace(/³/g,'3').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/≈/g,'n.').replace(/✔/g,'OK').replace(/✘/g,'X').replace(/−/g,'-').replace(/↺/g,'').replace(/[‐‑]/g,'-').replace(/[^\x00-\xFF–—‘’“”•…€]/g,'?');
+async function blobToData(url){ const b=await (await fetch(url)).blob(); return await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b); }); }
+// piirros vaaleilla väreillä, ilman valintakahvoja; CSS-muuttujat korvataan väreillä kuten SVG-viennissä
+async function pdfSvg(){ const root=document.documentElement, keepTheme=root.dataset.theme, keepSel=sel;
+  root.dataset.theme='light'; sel=null; render();
+  const cs=getComputedStyle(root), svg=$('plan').cloneNode(true); root.dataset.theme=keepTheme||''; if(!keepTheme) delete root.dataset.theme; sel=keepSel; render();
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg'); svg.removeAttribute('style'); svg.removeAttribute('class');
+  const varFix=s=>s.replace(/var\(--([a-z-]+)\)/g,(m,v)=>cs.getPropertyValue('--'+v).trim()||'#888');
+  for(const el of svg.querySelectorAll('*')) for(const a of [...el.attributes]) if(/var\(--/.test(a.value)) el.setAttribute(a.name,varFix(a.value));
+  for(const im of svg.querySelectorAll('image')){ const h=im.getAttribute('href'); if(h&&/^blob:/.test(h)){ try{ im.setAttribute('href',await blobToData(h)); }catch(e){ im.remove(); } } }
+  for(const t of svg.querySelectorAll('text')){ t.setAttribute('font-family','helvetica'); const w=t.getAttribute('font-weight'); if(w) t.setAttribute('font-weight',+w>=600||w==='bold'?'bold':'normal'); }
+  return svg; }
+function pdfRows(){ const R=calc(), n=S.normi; return {R, kpi:[
+  ['Kerrosala', `${fmt(R.kem)} k-m² (bruttoala ${fmt(R.bru)} m² × ${fi(R.kerroin)})`],
+  ['Tehokkuus e', fi(R.e)],
+  ['Asunnot (arvio)', `n. ${R.as} (HA/k-m² ${fi(O('hak'))}, keskikoko ${fi(O('koko'),0)} m²)`],
+  ['Autopaikat tarjonta / tarve', `${R.tarj} / ${R.tarve} (piha ${R.apPiha}, halli ${R.apHalli}, kansi ${R.apKansi}; inva ${R.inva})`],
+  ...((R.apHalli||R.apKansi)?[['  vertailu m²/ap-arviolla', `halli ${R.apHalliArvio}, kansi ${R.apKansiArvio}`]]:[]),
+  ['Piha', `${fmt(R.piha)} m² (kannella ${fmt(R.kansiAla)}), le-tarve ${fmt(R.le)} m²`],
+  ['Pihakerroin / piha per asunto', `${R.kem>0?fi(R.piha/R.kem):'–'} / ${R.as>0?fmt(R.piha/R.as):'–'} m²`],
+  ['Pyöräpaikat', fmt(R.pp)],
+  ['Pysäköintinormi', `${(n.preset||'oma')==='oma'?'oma normi':PRESET_NIMI[n.preset]}: 1 ap / ${fi(O('normi'),0)} k-m², kevennys ${fi(O('kev'),0)} %, väh. ${fi(O('apmin'))} ap/as`]]}; }
+async function exportPdf(){ const btn=$('export-pdf'); btn.disabled=true; const old=btn.textContent; btn.textContent='Tehdään PDF…';
+  try{ const jsPDF=await pdfLibs(); const doc=new jsPDF({orientation:'landscape', unit:'mm', format:'a3'});
+    const W=420, H=297, M=10, DW=272, X=M+DW+8, CW=W-X-M; let y=M;
+    // vasen: piirros
+    const svg=await pdfSvg(); const box=document.createElement('div'); box.style.cssText='position:fixed;left:-10000px;top:0;width:800px;height:800px'; box.appendChild(svg); document.body.appendChild(box);
+    svg.setAttribute('width','800'); svg.setAttribute('height','800');
+    try{ await doc.svg(svg,{x:M, y:M, width:DW, height:DW}); } finally { box.remove(); }
+    doc.setDrawColor(40); doc.setLineWidth(0.3); doc.rect(M,M,DW,DW);
+    const sk=Math.round(VB[2]*1000/DW/50)*50; doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(60);
+    doc.text(pdfTxt(`Mittakaava n. 1:${fmt(sk).replace(/\s/g,' ')} (A3) · pohjoinen ylös · koordinaatisto EPSG:3879, origo ${T.origo?T.origo.join(', '):'–'}`), M, M+DW+5);
+    // oikea: tiedot
+    const P=pdfRows(), R=P.R; doc.setTextColor(20);
+    const line=(t,size=8,style='normal',gap=1.2,color=20)=>{ doc.setFont('helvetica',style); doc.setFontSize(size); doc.setTextColor(color);
+      for(const L of doc.splitTextToSize(pdfTxt(t),CW)){ if(y>H-18){ doc.addPage('a3','landscape'); y=M; } doc.text(L,X,y); y+=size*0.36+gap*0.4; } };
+    const head=t=>{ y+=2; line(t.toUpperCase(),8.5,'bold',1.2,90); doc.setDrawColor(180); doc.line(X,y-2.2,X+CW,y-2.2); y+=0.8; };
+    const pair=(a,b,size=7.5)=>{ doc.setFontSize(size); const bl=doc.splitTextToSize(pdfTxt(b),CW*0.58); if(y+bl.length*3>H-18){ doc.addPage('a3','landscape'); y=M; }
+      doc.setFont('helvetica','normal'); doc.setTextColor(90); doc.text(doc.splitTextToSize(pdfTxt(a),CW*0.4)[0],X,y); doc.setTextColor(20); doc.text(bl,X+CW*0.42,y); y+=bl.length*size*0.36+1; };
+    y+=4; line('Kaavaluonnos – viitesuunnitelma',15,'bold',2); line(T.nimi||'',11,'bold',2);
+    pair('Kunta', T.kunta||''); pair('Kiinteistötunnus', T.tunnus||''); pair('Pinta-ala', `${fmt(T.A)} m²`); pair('Suunnitelma', $('plan-name').value||'Nimetön luonnos'); pair('Päivämäärä', new Date().toLocaleDateString('fi-FI'));
+    head('Tunnusluvut'); for(const [a,b] of P.kpi) pair(a,b);
+    head('Rakennukset'); for(const m of R.masses) pair(`${m.id} ${m.tyyppi==='piste'?'pistetalo':'lamelli'}`, `${ROM[m.krs]||m.krs}${m.ylin<0.999?' (ylin '+fi(m.ylin)+')':''}, ${m.poly?`oma muoto, pohja-ala ${fmt(massFoot(m))} m²`:`${fi(m.l,1)} × ${fi(m.d,1)} m`}, ${fmt(R.kemM[m.id]||0)} k-m²${m.halli?`, halli ${R.alla[m.id]?R.alla[m.id].n:0} ap`:''}`);
+    if(!R.masses.length) line('Ei rakennuksia.',7.5);
+    head('Tarkistukset'); for(const [a,ok,v] of checkList(R)) pair(`${ok?'OK':'X'}  ${a}`, v||'');
+    head('Oletukset ja lähteet'); for(const r of OLET){ if(r.ryhma){ y+=0.6; line(r.ryhma,7.5,'bold',0.6,60); continue; } pair(r.t, `${String(O(r.k)).replace('.',',')} ${r.y} – ${oLahde(r)}`,7); }
+    head('Kaavatieto'); line(T.kaava||'–',7.5); if(T.kaavaPdf) line('Kaavamääräykset: '+T.kaavaPdf,7,'normal',1.2,60);
+    if(S.gen&&S.gen.raportti){ head('Luonnos tehokkuudella'); for(const t of S.gen.raportti) line('• '+t,7); }
+    // alalaita jokaiselle sivulle
+    const pages=doc.getNumberOfPages(); for(let i=1;i<=pages;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(90);
+      doc.text(pdfTxt(`Lähde: ${T.lahde||'–'} · Kaavaluonnoseditori, Avain Rakennuttaja Oy · ${new Date().toLocaleDateString('fi-FI')}${pages>1?` · sivu ${i}/${pages}`:''}`), M, H-6);
+      doc.setFont('helvetica','bold'); doc.setTextColor(176,57,44); doc.text('Viitesuunnitelma – ei oikeusvaikutteinen'.replace('–','-'), W-M, H-6, {align:'right'}); }
+    await save(`${($('plan-name').value||'luonnos').replace(/[^\wåäöÅÄÖ-]+/g,'_')}.pdf`, doc.output('arraybuffer')); }
+  catch(e){ toast('PDF ei onnistunut: '+e.message); }
+  finally{ btn.disabled=false; btn.textContent=old; } }
+$('export-pdf').onclick=exportPdf;
+// ================= Vaihe 6: lähimpien AK-kaavojen normit (puoliautomaattinen) =================
+// Haetaan alueen ympäriltä (1 km) voimassa olevat asemakaavat kaupungin WFS:stä, enintään 60 vuotta vanhat, lähimmät 10.
+// Helsinki: AK-kaavayksiköt (avoindata:Kaavayksikot) → kaavat; määräys-PDF ptp.hel.fi:n Kaavadokumentit-sivulta (CORS sallittu).
+// Espoo: GIS:Asemakaavat + KAAVAMAARAYS-PDF; Vantaa: kaava:asemakaavahakemisto + linkki (Matti). Espoon ja Vantaan
+// PDF-palvelimet eivät salli CORSia (9.11.2026) → näytetään linkki ja arvo syötetään käsin lähteineen.
+// PDF:n teksti luetaan PDF.js:llä ja siitä etsitään normit. Mitään ei oteta käyttöön automaattisesti.
+const LK_R=1000, LK_MAX=10, LK_IKA=60;
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+const LK={tontti:null, kaavat:[], tila:''};
+const LK_AVAIMET={normi:'Kerrosalaa / autopaikka (k-m²/ap)', apmin:'Autopaikkoja / asunto vähintään', kev:'Autopaikkojen kevennys (%)', ppKem:'Pyöräpaikka / kerrosala (k-m²/pp)', ppAs:'Pyöräpaikkoja / asunto', koko:'Asuntojen keskikoko (m² HA)', le:'Leikki- ja oleskelualue (m²/as)'};
+async function pdfjs(){ if(!window.pdfjsLib) await loadScript(PDFJS+'pdf.min.js');
+  if(!pdfjsLib.GlobalWorkerOptions.workerPort && !pdfjsLib.GlobalWorkerOptions.workerSrc){   // työntekijä blob-osoitteesta (toimii myös file://-sivulla)
+    try{ const t=await (await fetch(PDFJS+'pdf.worker.min.js')).text(); pdfjsLib.GlobalWorkerOptions.workerPort=new Worker(URL.createObjectURL(new Blob([t],{type:'text/javascript'}))); }
+    catch(e){ pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'; } }
+  return pdfjsLib; }
+const lkDate=s=>{ s=String(s||''); let m=s.match(/^(\d{4})-(\d\d)-(\d\d)/); if(m) return new Date(Date.UTC(+m[1],+m[2]-1,+m[3]) + (/T2[12]:/.test(s)?864e5:0));   // Vantaan UTC-aikaleima = paikallinen keskiyö
+  m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m?new Date(Date.UTC(+m[3],+m[2]-1,+m[1])):null; };
+const lkPvm=d=>d?`${d.getUTCDate()}.${d.getUTCMonth()+1}.${d.getUTCFullYear()}`:'–';
+function lkCenter(){ return T.origo; }
+function lkDist(rings,c){ let d=Infinity; for(const R of rings){ if(inside(c,R)) return 0; for(let i=0;i<R.length;i++) d=Math.min(d,segDist(c,R[i],R[(i+1)%R.length])); } return d; }
+const gjRings=g=>!g?[]:g.type==='Polygon'?[g.coordinates[0]]:g.type==='MultiPolygon'?g.coordinates.map(p=>p[0]):[];
+async function lkJson(u){ const r=await fetch(u); if(!r.ok) throw new Error('WFS '+r.status); return r.json(); }
+// kaupunkikohtaiset haut → [{id, nimi, pvm, dist, ak, pdf, sivu, lukuOk}]
+async function lkHae(){ const k=T.kunta, c=lkCenter(), bb=[c[0]-LK_R,c[1]-LK_R,c[0]+LK_R,c[1]+LK_R].map(v=>v.toFixed(0)).join(','), raja=new Date(); raja.setUTCFullYear(raja.getUTCFullYear()-LK_IKA);
+  let L=[];
+  if(k==='Helsinki'){ const W=CITY.Helsinki.wfs+'?SERVICE=WFS&VERSION=1.0.0&REQUEST=GetFeature&outputFormat=application/json&BBOX='+bb;
+    const [yks,kaa]=await Promise.all([lkJson(W+'&TYPENAME=avoindata:Kaavayksikot&MAXFEATURES=6000&PROPERTYNAME=kaavatunnus,kayttotarkoitusluokka_koodi,geom'), lkJson(W+'&TYPENAME=avoindata:Kaavahakemisto_alue_kaava_voimassa&PROPERTYNAME=kaavatunnus,voimaantulopvm,lainvoimaisuuspvm')]);
+    const pv={}; for(const f of kaa.features){ const p=f.properties; pv[p.kaavatunnus]=p.voimaantulopvm||p.lainvoimaisuuspvm; }
+    const g={}; for(const f of yks.features){ const p=f.properties; if(!/^AK/.test(p.kayttotarkoitusluokka_koodi||'')) continue; const d=lkDist(gjRings(f.geometry),c); const o=g[p.kaavatunnus]||(g[p.kaavatunnus]={id:p.kaavatunnus, dist:Infinity, n:0}); o.dist=Math.min(o.dist,d); o.n++; }
+    L=Object.values(g).map(o=>({id:o.id, nimi:`Asemakaava ${o.id}`, pvm:lkDate(pv[o.id]), dist:o.dist, ak:`${o.n} AK-kaavayksikköä`, sivu:`https://ptp.hel.fi/DataForms/planreport/Default.aspx?id=${o.id}`, luku:'hki'})); }
+  else if(k==='Espoo'){ const fs=await wfsGet('GIS:Asemakaavat','BBOX='+bb,'Espoo'); const g={};
+    for(const f of fs){ const p=f.props, id=(p.KAAVATUNNUS||'').replace(/^049\s*/,''); if(!id || !/lainvoimainen|voimassa/i.test(p.KAAVATILANNE||'')) continue; const d=lkDist(f.rings,c);
+      if(!g[id]||d<g[id].dist) g[id]={id, nimi:`Asemakaava ${id} ${p.KAAVANNIMI||''}`.trim(), pvm:lkDate(p.VIIMEINENVAIHEPVM), dist:d, ak:'AK-tieto ei ole avoimessa WFS:ssä', pdf:p.KAAVAMAARAYS, luku:'pdf'}; }
+    L=Object.values(g); }
+  else if(k==='Vantaa'){ const j=await lkJson(CITY.Vantaa.wfs+'?SERVICE=WFS&VERSION=1.0.0&REQUEST=GetFeature&TYPENAME=kaava:asemakaavahakemisto&outputFormat=application/json&BBOX='+bb); const g={};
+    for(const f of j.features){ const p=f.properties, id=p.kaavanro; if(!id) continue; const d=lkDist(gjRings(f.geometry),c);
+      if(!g[id]||d<g[id].dist) g[id]={id, nimi:(p.kaavan_nimi||`Asemakaava ${id}`), pvm:lkDate(p.voimaantulopvm), dist:d, ak:'AK-tieto ei ole avoimessa WFS:ssä', pdf:p.linkki, luku:'pdf'}; }
+    L=Object.values(g); }
+  else throw new Error('lähikaavat ovat käytössä Espoossa, Helsingissä ja Vantaalla');
+  const kaikki=L.length; L=L.filter(x=>x.pvm && x.pvm>=raja).sort((a,b)=>a.dist-b.dist).slice(0,LK_MAX);
+  return {L, kaikki}; }
+// PDF:n haku: Helsingin Kaavadokumentit-sivu on ASP.NET-lomake (postback palauttaa PDF:n)
+async function lkPdf(x){ if(x.luku==='hki'){ const t=await (await fetch(x.sivu)).text(), d=new DOMParser().parseFromString(t,'text/html');
+    const L=[...d.querySelectorAll('a')].map(a=>[a.textContent.trim(),(a.getAttribute('href')||'').match(/__doPostBack\('([^']+)'/)?.[1]]).filter(z=>z[1]);
+    const l=L.find(z=>new RegExp('^'+x.id+'\\.pdf$','i').test(z[0]))||L.find(z=>/\.pdf$/i.test(z[0])&&!/selostus/i.test(z[0])); if(!l) throw new Error('kaavadokumenttia ei löytynyt');
+    const fd=new URLSearchParams(); for(const i of d.querySelectorAll('input[type=hidden]')) fd.append(i.name,i.value); fd.set('__EVENTTARGET',l[1]); fd.set('__EVENTARGUMENT','');
+    const r=await fetch(x.sivu,{method:'POST',body:fd}); if(!/pdf/.test(r.headers.get('content-type')||'')) throw new Error('palvelin ei palauttanut PDF:ää'); return r.arrayBuffer(); }
+  const r=await fetch(x.pdf); if(!r.ok) throw new Error('PDF '+r.status); return r.arrayBuffer(); }
+async function lkTeksti(buf){ const P=await pdfjs(), doc=await P.getDocument({data:buf}).promise; let t='';
+  for(let i=1;i<=Math.min(doc.numPages,30);i++){ const c=await (await doc.getPage(i)).getTextContent(); t+=c.items.map(z=>z.str+(z.hasEOL?'\n':' ')).join('')+'\n'; }
+  return t.replace(/-\s*\n\s*/g,'').replace(/\s*\n\s*/g,' ').replace(/­/g,'').replace(/\s+/g,' '); }
+// tekstihaku: autopaikkanormit, kevennykset, pyöräpaikat, keskipinta-alat ja huoneistojakaumat
+const lkNum=s=>parseFloat(String(s).replace(/\s/g,'').replace(',','.'));
+function lkLause(t,i,j){ let a=Math.max(0,t.lastIndexOf('. ',i-1)+2, i-110); if(a>0 && t[a-1]!==' '){ const sp=t.indexOf(' ',a); if(sp>0&&sp<i) a=sp+1; } let b=t.indexOf('.',j); if(b<0||b-j>140) b=Math.min(t.length,j+140); return t.slice(a,b+1).trim(); }
+const LK_MUU=/toimist|liike|myymäl|työpaik|hotell|teollis|varasto|päiväkod|koulu|palvelu|kontor|affär|julkis|opetus|ravintol|vieras/i;
+const lkViim=(s,re)=>{ let m, i=-1; const r=new RegExp(re.source,'gi'); while((m=r.exec(s))) i=m.index; return i; };
+function lkEtsi(t){ const out=[], add=(k,v,i,j,lisa)=>{ if(!isFinite(v)) return; const lause=lkLause(t,i,j), ennen=t.slice(Math.max(0,i-90),i).toLowerCase();
+    const asunto=lkViim(ennen,/asun|asuin|ak-|\bak\b|bostäd|bostads/)>=lkViim(ennen,LK_MUU);   // lähin edeltävä käyttötarkoitus ratkaisee
+    out.push({k, v:Math.round(v*100)/100, lause, kohde:asunto?'asunnot':'muu käyttö', ...lisa}); };
+  let m; const re=(r,f)=>{ r.lastIndex=0; while((m=r.exec(t))) f(m); };
+  re(/(\d+(?:[,.]\d+)?)\s*ap\s*\/\s*(\d[\d ]{1,5})\s*(?:k-?m|kem|m²\s*kerros)/gi, m=>add('normi', lkNum(m[2])/lkNum(m[1]), m.index, m.index+m[0].length));
+  re(/(\d[\d ]{1,5})\s*k-?m(?:2|²)?\s*\/\s*(?:1\s*)?ap\b/gi, m=>add('normi', lkNum(m[1]), m.index, m.index+m[0].length));
+  re(/(\d+(?:[,.]\d+)?)\s*ap\s*\/\s*(?:asunto|as\.?|asuntoa)(?![a-zåäö])/gi, m=>add('apmin', lkNum(m[1]), m.index, m.index+m[0].length));
+  re(/(vähenn|vähentä|keven|alenn|pienen)[^.]{0,140}?(\d{1,2})\s*%/gi, m=>{ if(/autopaik|pysäköin|ap\b/i.test(t.slice(Math.max(0,m.index-160),m.index+m[0].length))) add('kev', lkNum(m[2]), m.index, m.index+m[0].length); });
+  re(/(\d+(?:[,.]\d+)?)\s*pp\s*\/\s*(\d[\d ]{1,5})\s*(?:k-?m|kem)/gi, m=>add('ppKem', lkNum(m[2])/lkNum(m[1]), m.index, m.index+m[0].length));
+  re(/(\d+(?:[,.]\d+)?)\s*(?:pp|polkupyöräpaikkaa?)\s*\/\s*(?:asunto|as\.?)(?![a-zåäö])/gi, m=>add('ppAs', lkNum(m[1]), m.index, m.index+m[0].length));
+  re(/keski(?:pinta-?ala|koko|määräinen huoneistoala)[^.]{0,80}?(\d{2,3}(?:[,.]\d)?)\s*(?:h-?m|m)/gi, m=>add('koko', lkNum(m[1]), m.index, m.index+m[0].length));
+  re(/(leikki|oleskelu)[^.]{0,140}?(\d{1,2}(?:[,.]\d)?)\s*m(?:2|²)\s*(?:\/\s*|jokaista\s+|kutakin\s+|per\s+)?(?:asunto|as\b|asuntoa)/gi, m=>add('le', lkNum(m[2]), m.index, m.index+m[0].length));
+  re(/(\d{1,3})\s*%/g, m=>{ const s=lkLause(t,m.index,m.index+m[0].length); if(/asun|huoneisto/i.test(s) && /(\d\s*h\b|\d\s*h\+|kolm|neljä|perhe|yksiö|kaksio|makuuhuon|huonee)/i.test(s) && !/autopaik|pysäköin|pyörä/i.test(s)) add('jakauma', lkNum(m[1]), m.index, m.index+m[0].length, {info:true}); });
+  // sama arvo samasta lauseesta vain kerran
+  const seen=new Set(); return out.filter(x=>{ const key=x.k+'|'+x.v+'|'+x.lause.slice(0,60); if(seen.has(key)) return false; seen.add(key); return true; }); }
+async function lkLue(x){ x.tila='Luetaan PDF:ää…'; lkUI();
+  try{ const buf=await lkPdf(x); const t=await lkTeksti(buf); x.merkit=t.length; x.loydot=lkEtsi(t); x.tila=t.length<200?'PDF:ssä ei ole tekstiä (skannattu). Avaa linkki ja syötä arvo käsin.':x.loydot.length?'':'Normeja ei löytynyt tekstihaulla. Tarkista PDF ja syötä arvo käsin.'; }
+  catch(e){ x.tila=/fetch|Failed|NetworkError|CORS/i.test(e.message)?'PDF:ää ei voi lukea selaimessa (palvelin ei salli CORS-hakua). Avaa linkki ja syötä arvo käsin.':'PDF:n luku epäonnistui: '+e.message; x.cors=true; }
+  lkUI(); }
+const lkLahde=x=>`Asemakaava ${x.id}${x.pvm?', '+x.pvm.getUTCFullYear():''}`;
+function lkAseta(k,v,lahde){ const r=OD[k]; if(!r) return; snap(); if(r.normi) S.normi.preset='oma'; oGrp(r)[k]=Math.min(r.max,Math.max(r.min,v)); S.lahde=S.lahde||{}; S.lahde[k]=lahde; syncNormi(); render(); lkUI();
+  toast(`${r.t}: ${String(Math.round(v*100)/100).replace('.',',')} ${r.y} – ${lahde}`); }
+async function lkKaynnista(){ LK.tila='Haetaan kaavoja…'; LK.kaavat=[]; LK.tontti=T.nimi; lkUI();
+  try{ const {L,kaikki}=await lkHae(); LK.kaavat=L; LK.tila=`${kaikki} kaavaa ${LK_R/1000} km:n säteellä, ${L.length} lähintä enintään ${LK_IKA} vuotta vanhaa${T.kunta==='Helsinki'?' AK-kaavaa':''}.`; }
+  catch(e){ LK.tila='Haku epäonnistui: '+e.message; }
+  lkUI(); }
+function lkUI(){ const el=$('lk'); if(!el) return; if(LK.tontti && T && LK.tontti!==T.nimi){ LK.kaavat=[]; LK.tila=''; LK.tontti=null; }
+  const avainOpt=Object.entries(LK_AVAIMET).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+  let h=`<h3>Lähimpien AK-kaavojen normit</h3><p class="hint" style="margin:0">Hakee ${LK_R/1000} km:n säteeltä enintään ${LK_IKA} vuotta vanhat asemakaavat (lähimmät ${LK_MAX}) ja etsii määräyksistä autopaikka- ja pyöräpaikkanormit, kevennykset, keskipinta-alat ja huoneistojakaumat. Arvo otetaan käyttöön vain Hyväksy-napilla; lähde näkyy taulukossa.</p>
+    <div class="row" style="margin-top:6px"><button type="button" id="lk-hae" class="pri">Hae lähikaavat</button>${LK.kaavat.some(x=>x.luku==='hki'&&!x.loydot)?'<button type="button" id="lk-kaikki">Lue kaikki määräykset</button>':''}<span class="hint" style="margin:0">${esc(LK.tila||'')}</span></div>`;
+  if(LK.kaavat.length) h+=`<div class="lkl">${LK.kaavat.map((x,i)=>{ const link=x.pdf||x.sivu;
+    return `<div class="lkk"><div class="lkh"><b>${esc(x.nimi)}</b><small>${lkPvm(x.pvm)} · ${x.dist<1?'alueella':fmt(x.dist)+' m'} · ${esc(x.ak)}</small></div>
+      <div class="row">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Määräykset (PDF)</a>`:''}${x.loydot?'':`<button type="button" data-lkl="${i}">Lue määräykset</button>`}${x.tila?`<span class="hint" style="margin:0">${esc(x.tila)}</span>`:''}</div>
+      ${(x.loydot||[]).map((f,j)=>`<div class="lkf${f.kohde!=='asunnot'?' muu':''}"><span>${f.info?'Huoneistojakauma':esc(LK_AVAIMET[f.k])}: <b>${String(f.v).replace('.',',')}${f.info?' %':''}</b>${f.kohde!=='asunnot'?' <em>(muu käyttö)</em>':''}</span>${f.info?'':`<button type="button" data-lka="${i}:${j}">Hyväksy</button>`}<q>${esc(f.lause)}</q></div>`).join('')}
+      <div class="row lkm"><select data-lkk="${i}" aria-label="Oletus">${avainOpt}</select><input type="number" step="any" data-lkv="${i}" placeholder="arvo" aria-label="Arvo"><button type="button" data-lks="${i}">Käytä omaa</button></div></div>`; }).join('')}</div>`;
+  h+=`<div class="row lkm" style="margin-top:6px"><span class="hint" style="margin:0">Oma normi:</span><select id="lk-ok">${avainOpt}</select><input type="number" step="any" id="lk-ov" placeholder="arvo"><input type="text" id="lk-ol" placeholder="lähde (esim. kaava 321600 tai normitiedosto)"><button type="button" id="lk-os">Käytä</button></div>`;
+  el.innerHTML=h;
+  $('lk-hae').onclick=lkKaynnista; if($('lk-kaikki')) $('lk-kaikki').onclick=async()=>{ for(const x of LK.kaavat) if(x.luku==='hki'&&!x.loydot) await lkLue(x); };
+  el.querySelectorAll('[data-lkl]').forEach(b=>b.onclick=()=>lkLue(LK.kaavat[+b.dataset.lkl]));
+  el.querySelectorAll('[data-lka]').forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.lka.split(':').map(Number), x=LK.kaavat[i], f=x.loydot[j]; lkAseta(f.k,f.v,lkLahde(x)); });
+  el.querySelectorAll('[data-lks]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.lks, x=LK.kaavat[i], k=el.querySelector(`[data-lkk="${i}"]`).value, v=lkNum(el.querySelector(`[data-lkv="${i}"]`).value); if(!isFinite(v)) return toast('Anna arvo'); lkAseta(k,v,lkLahde(x)+' (käsin)'); });
+  $('lk-os').onclick=()=>{ const v=lkNum($('lk-ov').value); if(!isFinite(v)) return toast('Anna arvo'); lkAseta($('lk-ok').value, v, $('lk-ol').value.trim()||'oma normi'); }; }
 // ================= Kaupunkien karttapalvelut (WMS/WFS) editorin taustalle: Espoo, Helsinki, Vantaa =================
 // Kaupunki päätetään ennen hakuja (osoitehaku, kiinteistötunnuksen kuntanumero tai alueen T.kunta),
 // ja kaikki karttakuvat ja WFS-haut tehdään vain sen kaupungin palvelusta. Koordinaatisto on kaikissa EPSG:3879.
 const MELU_ESPOO=[['#00ff00',45],['#00aa00',50],['#ffff7f',55],['#ffaa7f',60],['#ffaa00',65],['#ff0000',70],['#aa00ff',75]];   // pikseleistä tulkittu, TARKISTA
+// Väyläviraston meluselvitys 2022 (EU, maantiet, kadut ja rautatiet; LAeq päivä/yö) – GetLegendGraphic JSON, fill-opacity 0,5
+const MELU_VAYLA=[['#377b00',40],['#5aa800',45],['#92dc00',50],['#dff300',55],['#ffde00',60],['#ff9000',65],['#ff008e',70],['#c500ff',75]];
+const VAYLA_WMS='https://avoinapi.vaylapilvi.fi/vaylatiedot/ows';
 const MELU_HKI=[['#ccff63',40],['#9bff00',45],['#009b00',50],['#ffff00',55],['#ffd763',60],['#ff9b00',65],['#ff0000',70],['#9900ff',75]];   // Helsingin GeoServerin selitteestä
 const pvm=s=>{ s=String(s||''); if(/T\d/.test(s)){ const d=new Date(s); if(!isNaN(d)) return d.toLocaleDateString('fi-FI'); } const m=s.match(/^(\d{4})-(\d\d)-(\d\d)$/); return m?`${+m[3]}.${+m[2]}.${m[1]}`:s; };
 const CITY={
   Espoo:{num:'49', gen:'Espoon', wms:'https://kartat.espoo.fi/teklaogcweb/wms.ashx', wfs:'https://kartat.espoo.fi/teklaogcweb/wfs.ashx',
     lahde:'© Espoon kaupunki, paikkatieto (CC BY 4.0)',
-    base:{orto:'Ortokartta', kanta:'Karsittu_kantakartta', kiint:'PKSkiinteistokartta', opas:'Opaskartta'},
+    base:{orto:'Ortokartta', kanta:'Karsittu_kantakartta', kiint:'PKSkiinteistokartta', opas:'Opaskartta', korkeus:'Karsittu_kantakartta'},
+    // korkeuskäyrät (1 m, laserkeilattu) ja korkeuspisteet kantakartasta; rasterikorkeusmallia ei ole avoimessa WMS:ssä
+    korkeus:{kayra:{type:'kanta:Korkeuskayra', z:'korkeus'}, piste:{type:'kanta:Korkeuspiste', z:'korkeus'}, lahde:'Espoon kantakartta: korkeuskäyrät 1 m ja korkeuspisteet (WFS)'},
     over:[
       {id:'ak', n:'Ajantasa_asemakaava_vektori', t:'Asemakaava, värillinen', op:.6},
       {id:'akm',n:'Ajantasa_asemakaava_vektori_musta', t:'Asemakaava, musta', op:.8},
@@ -644,7 +1514,8 @@ const CITY={
     kaava:{type:'GIS:Asemakaavat', teksti:p=>`Voimassa oleva asemakaava ${p.KAAVATUNNUS||''} ${p.KAAVANNIMI||''} (${p.KAAVATILANNE||''} ${p.VIIMEINENVAIHEPVM||''}).`, pdf:p=>p.KAAVAMAARAYS, pvm:p=>'', id:p=>p.KAAVATUNNUS}},
   Helsinki:{num:'91', gen:'Helsingin', wms:'https://kartta.hel.fi/ws/geoserver/avoindata/wms', wfs:'https://kartta.hel.fi/ws/geoserver/avoindata/wfs',
     lahde:'© Helsingin kaupunki, kaupunkiympäristön toimiala (CC BY 4.0)',
-    base:{orto:'avoindata:Ortoilmakuva', kanta:'avoindata:Kantakartta_harmaa', kiint:'avoindata:Kiinteistokartta', opas:'avoindata:Opaskartta_Helsinki'},
+    base:{orto:'avoindata:Ortoilmakuva', kanta:'avoindata:Kantakartta_harmaa', kiint:'avoindata:Kiinteistokartta', opas:'avoindata:Opaskartta_Helsinki', korkeus:'avoindata:Kantakartta_harmaa'},
+    korkeus:{wcs:{url:'https://kartta.hel.fi/ws/geoserver/avoindata/wcs', id:'avoindata__Korkeusmalli_2021_1m'}, lahde:'Helsingin korkeusmalli 2021 (1 m, WCS), käyrät laskettu editorissa'},
     over:[
       {id:'ak', n:'avoindata:Ajantasa_asemakaava', t:'Asemakaava (ajantasa)', op:.6},
       {id:'akp',n:'avoindata:Ajantasa_asemakaava_maanpaallinen_varillinen', t:'Asemakaava, maanpäällinen värillinen', op:.6},
@@ -661,19 +1532,27 @@ const CITY={
     kaava:{type:'avoindata:Kaavahakemisto_alue_kaava_voimassa', teksti:p=>`Voimassa oleva asemakaava nro ${p.kaavatunnus||''} (voimaan ${pvm(p.voimaantulopvm||p.lainvoimaisuuspvm)}).`, pdf:p=>'', pvm:p=>p.voimaantulopvm||p.lainvoimaisuuspvm||'', id:p=>p.kaavatunnus}},
   Vantaa:{num:'92', gen:'Vantaan', wms:'https://gis.vantaa.fi/geoserver/wms', wfs:'https://gis.vantaa.fi/geoserver/wfs',
     lahde:'© Vantaan kaupunki, paikkatieto (CC BY 4.0)',
-    base:{orto:'taustakartta:ortoilmakuva', kanta:'taustakartta:kaupunkikartta_mv', kiint:'kiinteisto:PKS_kiinteistokartta', opas:'taustakartta:kaupunkikartta'},
+    base:{orto:'taustakartta:ortoilmakuva', kanta:'taustakartta:kaupunkikartta_mv', kiint:'kiinteisto:PKS_kiinteistokartta', opas:'taustakartta:kaupunkikartta', korkeus:'taustakartta:kaupunkikartta_mv'},
+    korkeus:{piste:{type:'gis:maanpinnan_korkeuslukema', z:'teksti'}, lahde:'Vantaan maanpinnan korkeuslukemat (WFS), käyrät laskettu editorissa'},
     over:[
       {id:'ak', n:'kaava:asemakaava_varipinta', t:'Asemakaava, värillinen', op:.6},
       {id:'akm',n:'kaava:asemakaava_mv', t:'Asemakaava, mustavalkoinen', op:.8},
       {id:'akv',n:'kaava:asemakaavat_vireilla', t:'Vireillä olevat asemakaavat', op:.8},
       {id:'yk', n:'kaava:Yleiskaavayhdistelma_11012023', t:'Yleiskaava (yhdistelmä 11.1.2023)', op:.6},
+      // Vantaan oma meluselvitys 2021 on vain kartta.vantaa.fi-palvelussa vektoreina (featureloader.ashx) ilman CORS-lupaa,
+      // joten melu haetaan Väyläviraston avoimesta WMS:stä (2022, kattaa myös kadut). Päiväarvo LAeq 7–22, ei Lden.
+      {id:'mtd',n:'tiestotiedot:melu_paiva_maankad_22', t:'Melu: maantiet ja kadut 2022, päivä (Väylävirasto)', op:.55, melu:true, wms:VAYLA_WMS},
+      {id:'mrd',n:'ratatiedot:melu_paiva_rautatiet_22', t:'Melu: rautatiet 2022, päivä (Väylävirasto)', op:.55, melu:true, wms:VAYLA_WMS},
+      {id:'mtn',n:'tiestotiedot:melu_yo_maankad_22', t:'Melu: maantiet ja kadut 2022, yö (Väylävirasto)', op:.55, wms:VAYLA_WMS},
+      {id:'mrn',n:'ratatiedot:melu_yo_rautatiet_22', t:'Melu: rautatiet 2022, yö (Väylävirasto)', op:.55, wms:VAYLA_WMS},
       {id:'kr', n:'kiinteisto:kiinteisto', t:'Kiinteistörajat (rekisteri)', op:1}],
-    melu:null, meluTxt:'Vantaan avoimessa karttapalvelussa (gis.vantaa.fi) ei ole meluselvityksen tasoja.',
+    melu:MELU_VAYLA, meluSuure:'LAeq 7–22', meluTxt:'Väyläviraston meluselvitys 2022 (maantiet, kadut ja rautatiet, päivä LAeq 7–22), värit palvelun selitteestä',
+    meluLinkki:{url:'https://kartta.vantaa.fi/', t:'Vantaan oma meluselvitys 2021 (tie-, raide-, yhteis- ja lentomelu) näkyy vain Vantaan karttapalvelussa: Luonto ja ympäristö → Melualueet. Sitä ei voi hakea editoriin (ei CORS-lupaa).'},
     kiint:{type:'kiinteisto:kiinteisto', id:'tunnus', ala:'', laji:'tyyppi'},
     kaava:{type:'kaava:asemakaavahakemisto', teksti:p=>`Voimassa oleva asemakaava ${p.kaavan_nimi||p.kaavanro||''} (voimaan ${pvm(p.voimaantulopvm)}).`, pdf:p=>p.linkki, pvm:p=>p.voimaantulopvm||'', id:p=>p.kaavanro}}
 };
 const KUNTANRO={'49':'Espoo','91':'Helsinki','92':'Vantaa','235':'Kauniainen'};
-const WBASE=[['','Ei taustakuvaa'],['orto','Ilmakuva (uusin)'],['kanta','Kantakartta (harmaa)'],['kiint','Kiinteistökartta'],['opas','Opaskartta']];
+const WBASE=[['','Ei taustakuvaa'],['orto','Ilmakuva (uusin)'],['kanta','Kantakartta (harmaa)'],['kiint','Kiinteistökartta'],['opas','Opaskartta'],['korkeus','Korkeuserot (maanpinta)']];
 const WM={base:'', baseOp:1, on:{}, op:{}, top:false, julk:true, img:{}, st:{}};
 const cityOf=k=>CITY[k||(T&&T.kunta)]||null;
 const cityOn=()=>T && CITY[T.kunta] && T.origo;
@@ -690,10 +1569,10 @@ function needFetch(c){ if(!c || c.tontti!==T.nimi) return true; const [x,y,w,h]=
   const r=VB[2]/svgPx(); return r<c.mpp/1.7 || r>c.mpp*2.5; }
 function activeNames(){ const a=[]; if(WM.base) a.push(baseName()); for(const l of wover()) if(WM.on[l.id]) a.push(l.n); return a.filter(Boolean); }
 let wTimer=null; function scheduleWms(){ clearTimeout(wTimer); wTimer=setTimeout(updateWms,350); }
-function updateWms(){ if(!cityOn()) return; for(const l of meluOn()){ const A=MA[l.n]; if(!A || (A.tontti!==T.nimi && !A.loading)) fetchAnalysis(l); }
+function updateWms(){ if(!cityOn()) return; if(typeof korFetch==='function') korFetch(); for(const l of meluOn()){ const A=MA[l.n]; if(!A || (A.tontti!==T.nimi && !A.loading)) fetchAnalysis(l); }
   for(const n of activeNames()){ const c=WM.img[n]; if(c&&c.loading) continue; if(needFetch(c)) fetchImg(n); } }
 function setSt(n,t,bad){ WM.st[n]={t,bad}; const el=document.querySelector(`[data-wst="${CSS.escape(n)}"]`); if(el){ el.textContent=t; el.className='wst'+(bad?' bad':''); } }
-function wmsUrl(n,E0,N0,E1,N1,W,H,k){ const c=cityOf(k); return `${c.wms}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${encodeURIComponent(n)}&STYLES=&SRS=EPSG:3879&BBOX=${E0.toFixed(2)},${N0.toFixed(2)},${E1.toFixed(2)},${N1.toFixed(2)}&WIDTH=${W}&HEIGHT=${H}&FORMAT=image/png&TRANSPARENT=TRUE`; }
+function wmsUrl(n,E0,N0,E1,N1,W,H,k){ const c=cityOf(k), l=c.over.find(x=>x.n===n); return `${(l&&l.wms)||c.wms}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${encodeURIComponent(n)}&STYLES=&SRS=EPSG:3879&BBOX=${E0.toFixed(2)},${N0.toFixed(2)},${E1.toFixed(2)},${N1.toFixed(2)}&WIDTH=${W}&HEIGHT=${H}&FORMAT=image/png&TRANSPARENT=TRUE`; }
 async function getPng(url,ms){ const ac=new AbortController(), to=setTimeout(()=>ac.abort(),ms);
   try{ const r=await fetch(url,{signal:ac.signal}); const ct=r.headers.get('content-type')||''; if(!r.ok||!/image/.test(ct)) throw new Error('palvelin palautti virheen'); return await r.blob(); }
   catch(e){ throw new Error(e.name==='AbortError'?'Karttapalvelu ei vastannut ajoissa':e.message); } finally{ clearTimeout(to); } }
@@ -743,18 +1622,18 @@ function meluFacades(sw){ if(!WM.julk || !meluReady()) return ''; let h='';
   return h; }
 function meluPanel(){ const el=$('melu-res'); if(!el) return;
   const c=cityOf(); if(cityOn() && !c.melu){ el.innerHTML=`<p class="hint" style="margin:0">${esc(c.meluTxt)}</p>`; return; }
-  const ls=meluOn(); if(!ls.length){ el.innerHTML='<p class="hint" style="margin:0">Laita Lden-melutaso päälle, niin talojen julkisivuille lasketaan melutaso ja pihan osuus yli 55 dB.</p>'; return; }
+  const su=(c&&c.meluSuure)||'Lden', ls=meluOn(); if(!ls.length){ el.innerHTML=`<p class="hint" style="margin:0">Laita ${su}-melutaso päälle, niin talojen julkisivuille lasketaan melutaso ja pihan osuus yli 55 dB.</p>`; return; }
   const fail=ls.map(l=>MA[l.n]).find(a=>a&&a.fail); if(fail && !meluReady()){ el.innerHTML=`<p class="hint bad" style="margin:0">Melukuvaa ei saatu: ${fail.fail}</p>`; return; }
   if(!meluReady()){ el.innerHTML='<p class="hint" style="margin:0">Haetaan melukuvaa…</p>'; return; }
   const rows=S.objs.filter(isMass).map(o=>{ const ss=facadeSamples(o).filter(s=>s.k!==null); const L=ss.reduce((a,s)=>a+s.len,0)||1;
     const mx=ss.reduce((m,s)=>Math.max(m,s.k),-1), y55=ss.filter(s=>ge(s.k,55)).reduce((a,s)=>a+s.len,0), y60=ss.filter(s=>ge(s.k,60)).reduce((a,s)=>a+s.len,0);
     return `<tr><td>${esc(o.id)}</td><td><i class="sw" style="background:${meluCol(mx)}"></i>${meluLab(mx)} dB</td><td>${Math.round(100*y55/L)} %</td><td>${Math.round(100*y60/L)} %</td></tr>`; }).join('');
   // piha: 2 m ruudukko korttelissa, ei talojen, pihapaikkojen eikä ramppien päällä
-  const K=T.kortteli, xs=K.map(p=>p[0]), ys=K.map(p=>p[1]), block=S.objs.filter(o=>o.tyyppi!=='kansi').map(rectPts);
+  const K=T.kortteli, xs=K.map(p=>p[0]), ys=K.map(p=>p[1]), block=S.objs.filter(o=>o.tyyppi!=='kansi'&&!(o.tyyppi==='aprivi'&&o.taso==='alla')).map(rectPts);
   let n=0, n55=0; for(let x=Math.min(...xs)+1;x<Math.max(...xs);x+=2) for(let y=Math.min(...ys)+1;y<Math.max(...ys);y+=2){ const p=[x,y];
     if(!inside(p,K) || block.some(Q=>inside(p,Q))) continue; const k=sampleLocal(p); if(k===null) continue; n++; if(ge(k,55)) n55++; }
   el.innerHTML=`<table><tr><th>Talo</th><th>Suurin julkisivulla</th><th>≥ 55 dB</th><th>≥ 60 dB</th></tr>${rows||'<tr><td colspan="4">Ei taloja</td></tr>'}</table>
-    <p class="hint">Piha-alueesta (myös kansi) <b>${n?Math.round(100*n55/n):0} %</b> on Lden ≥ 55 dB. Osuudet = julkisivun pituudesta, 1,5 m seinästä.</p>`; }
+    <p class="hint">Piha-alueesta (myös kansi) <b>${n?Math.round(100*n55/n):0} %</b> on ${su} ≥ 55 dB. Osuudet = julkisivun pituudesta, 1,5 m seinästä.</p>`; }
 
 // ---------- käyttöliittymä ----------
 function wmsUI(){ const el=$('wms'); if(!el) return;
@@ -763,8 +1642,10 @@ function wmsUI(){ const el=$('wms'); if(!el) return;
   el.innerHTML=`<p class="hint" style="margin:0 0 6px">Karttatasot: <b>${c.gen} kaupunki</b> (${esc(c.lahde.replace(/^©\s*/,''))})</p>
    <div class="fields"><label class="wide">Taustakuva<select id="w-base">${WBASE.map(([n,t])=>`<option value="${n}" ${WM.base===n?'selected':''}>${t}</option>`).join('')}</select></label></div>
    <div class="wst" data-wst="${esc(baseName())}"></div>
+   <div id="kor-res"></div>
    <div class="wl">${c.over.map(l=>`<label class="chk"><input type="checkbox" data-w="${l.id}" ${WM.on[l.id]?'checked':''}>${l.t}</label><input type="range" min="0" max="1" step="0.05" value="${opOf(l)}" data-wo="${l.id}" aria-label="Peittävyys: ${l.t}"><div class="wst" data-wst="${esc(l.n)}"></div>`).join('')}</div>
-   ${P.length?`<div class="mlg">${P.map((x,i)=>`<span><i style="background:${x[0]}"></i>${meluLab(i)}</span>`).join('')}<span>dB Lden · ${esc(c.meluTxt)}</span></div>`:`<p class="hint">${esc(c.meluTxt)}</p>`}
+   ${P.length?`<div class="mlg">${P.map((x,i)=>`<span><i style="background:${x[0]}"></i>${meluLab(i)}</span>`).join('')}<span>dB ${c.meluSuure||'Lden'} · ${esc(c.meluTxt)}</span></div>`:`<p class="hint">${esc(c.meluTxt)}</p>`}
+   ${c.meluLinkki?`<p class="hint">${esc(c.meluLinkki.t)} <a href="${esc(c.meluLinkki.url)}" target="_blank" rel="noopener">Avaa karttapalvelu</a></p>`:''}
    <label class="chk" style="margin-top:6px"><input type="checkbox" id="w-top" ${WM.top?'checked':''}> Tasot luonnoksen päällä</label>
    ${P.length?`<label class="chk"><input type="checkbox" id="w-julk" ${WM.julk?'checked':''}> Näytä melutaso talojen julkisivuilla</label>`:''}`;
   $('w-base').onchange=e=>{ WM.base=e.target.value; wmsUI(); render(); updateWms(); };
@@ -773,7 +1654,7 @@ function wmsUI(){ const el=$('wms'); if(!el) return;
   el.querySelectorAll('[data-wo]').forEach(x=>x.oninput=e=>{ WM.op[e.target.dataset.wo]=+e.target.value; render(); });
   $('w-top').onchange=e=>{ WM.top=e.target.checked; render(); };
   if($('w-julk')) $('w-julk').onchange=e=>{ WM.julk=e.target.checked; render(); };
-  for(const [n,s] of Object.entries(WM.st)) setSt(n,s.t,s.bad); }
+  for(const [n,s] of Object.entries(WM.st)) setSt(n,s.t,s.bad); if(typeof korPanel==='function') korPanel(); }
 
 // ---------- WFS: kiinteistöt ja asemakaava valitun kaupungin palvelusta ----------
 function parseGML(txt){ const d=new DOMParser().parseFromString(txt,'text/xml');
@@ -822,7 +1703,7 @@ function localDB(){ const K='kaavaeditori-suunnitelmat', subs=new Set();
     where(f,op,v){ return { onSnapshot(cb){ const fire=()=>cb({docs:Object.entries(read()).filter(([,d])=>d[f]===v).map(([id,d])=>({id,data:()=>d}))}); subs.add(fire); fire(); return ()=>subs.delete(fire); } }; },
     doc(id){ return { async set(d){ const a=read(); a[id]=d; write(a); }, async delete(){ const a=read(); delete a[id]; write(a); } }; },
     async add(d){ const a=read(), id='p'+Date.now().toString(36); a[id]=d; write(a); return {id}; } }; } }; }
-const localDL={ async save({filename,data}){ const b=new Blob([data],{type:/\.svg$/.test(filename)?'image/svg+xml':'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); return {status:'saved'}; } };
+const localDL={ async save({filename,data}){ const b=new Blob([data],{type:/\.svg$/.test(filename)?'image/svg+xml':/\.pdf$/.test(filename)?'application/pdf':'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); return {status:'saved'}; } };
 async function importJSON(file){ try{ const js=JSON.parse(await file.text()); let st=typeof js.tila==='string'?JSON.parse(js.tila):js.tila; if(!st||!st.objs) throw new Error('ei editorin JSON-vientiä');
     if(js.tonttidata && !DATA.tontit[js.tontti]){ DATA.tontit[js.tontti]={...js.tonttidata,oma:true}; saveOwn(); tonttiOptions(); }
     if(!DATA.tontit[js.tontti]) throw new Error('tiedoston tonttia ei ole tällä sivulla');
@@ -836,7 +1717,11 @@ async function importJSON(file){ try{ const js=JSON.parse(await file.text()); le
 if(typeof proj4!=='undefined') proj4.defs('EPSG:3879','+proj=tmerc +lat_0=0 +lon_0=25 +k=1 +x_0=25500000 +y_0=0 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs');
 const VA={c:null, vb:null, parcels:{}, sel:{}, img:null, base:'orto', city:'Espoo', loading:0, drag:null, timer:null, ctl:null, osoite:''};
 const VMAX=900;          // rajat haetaan, kun näkymä on enintään 900 m leveä
-const ISO=30000;         // tätä suuremmat (yleiset alueet, esim. 49-22-9901-0) eivät ole valittavissa
+const ISO=30000;         // tätä suuremmat yleiset alueet (esim. 49-22-9901-0), vesi- ja suojelualueet eivät ole valittavissa
+const ISO_TILA=1e6;      // asemakaavoittamattoman alueen tilat (esim. 49-436-2-126, 3,5 ha) ovat valittavissa 100 ha:iin asti
+// Valittavuus: pienet aina; isot vain, jos ne ovat tiloja/tontteja/määräaloja eivätkä yleisiä alueita (ryhmä 9900–9999), vesi- tai suojelualueita
+function vaValittava(p){ if(p.a<=ISO) return true; if(p.a>ISO_TILA) return false;
+  if(/yleinen|vesi|suojelu/i.test(p.laji||'')) return false; const r=+String(p.t).split('-')[2]; return !(r>=9900); }
 const OSOITE_WFS='https://kartta.hel.fi/ws/geoserver/avoindata/wfs';   // PKS-osoiteluettelo: Helsinki, Espoo, Vantaa ja Kauniainen
 const KUNNAT={espoo:'Espoo',esbo:'Espoo',helsinki:'Helsinki',helsingfors:'Helsinki',vantaa:'Vantaa',vanda:'Vantaa',kauniainen:'Kauniainen',grankulla:'Kauniainen'};
 function vaMsg(t,bad){ const e=$('va-msg'); e.textContent=t; e.className='hint'+(bad?' bad':''); }
@@ -896,7 +1781,7 @@ async function vaSearch(q){ q=q.trim(); if(!q) return; vaHits([]); vaMsg('Haetaa
       if(!f||!f.rings.length){ vaMsg(`${tn} ei löytynyt ${CITY[k].gen} kiinteistörekisteristä. Hae osoitteella ja valitse tontit kartalta.`,true); return; }
       const Q=f.rings.flat(), c=[Q.reduce((s,p)=>s+p[0],0)/Q.length, Q.reduce((s,p)=>s+p[1],0)/Q.length];
       VA.pin=null; VA.osoite=''; vaGo(c,260); vaAdd(f);
-      vaMsg(`${tn} (${k}) valittu${f.rings.length>1?` – kiinteistössä on ${f.rings.length} palstaa`:''}. Klikkaa viereisiä tontteja lisätäksesi ne.`); return; }
+      const P_=VA.sel[tn]||{}; vaMsg(`${tn} (${k}) valittu${P_.laji?' – '+P_.laji.toLowerCase():''}${P_.a>ISO?` (${fmt(P_.ala)} m²)`:''}${f.rings.length>1?` – kiinteistössä on ${f.rings.length} palstaa`:''}. Klikkaa viereisiä tontteja lisätäksesi ne.`); return; }
     const a=parseOsoite(q);
     if(a.kunta==='Kauniainen'){ vaMsg('Kauniaisten karttapalvelua ei ole lisätty editoriin (vain Espoo, Helsinki ja Vantaa).',true); return; }
     let rows=[], virhe=null;
@@ -929,9 +1814,9 @@ function vaAdd(f){ const p=parcelOf(f,VA.city); VA.parcels[p.t]=mergeParcel(VA.p
 function vaRender(){ const el=$('va-svg'); if(!VA.vb){ el.innerHTML=''; return; } el.setAttribute('viewBox',VA.vb.join(' '));
   const sw=VA.vb[2]/700; let h=`<rect x="${VA.vb[0]-2000}" y="${VA.vb[1]-2000}" width="${VA.vb[2]+4000}" height="${VA.vb[3]+4000}" fill="#e9e8e2"/>`;
   if(VA.img){ const q=vaSv([VA.img.E0,VA.img.N1]); h+=`<image href="${VA.img.url}" x="${q[0]}" y="${q[1]}" width="${VA.img.w}" height="${VA.img.h}" preserveAspectRatio="none"/>`; }
-  const P=Object.values(VA.parcels).filter(p=>p.a<=ISO).sort((a,b)=>b.a-a.a);
+  const P=Object.values(VA.parcels).filter(p=>vaValittava(p)||VA.sel[p.t]).sort((a,b)=>b.a-a.a);
   for(const p of P){ const s=!!VA.sel[p.t];
-    for(const R of p.rings) h+=`<polygon points="${R.map(r=>vaSv(r).map(v=>v.toFixed(2)).join(',')).join(' ')}" fill="${s?'#ff5a1f':'#ffffff'}" fill-opacity="${s?0.45:0.04}" stroke="${s?'#ff5a1f':'#ffe14d'}" stroke-width="${sw*(s?2.6:1.3)}" data-t="${p.t}"/>`; }
+    for(const R of p.rings) h+=`<polygon points="${R.map(r=>vaSv(r).map(v=>v.toFixed(2)).join(',')).join(' ')}" fill="${s?'#ff5a1f':'#ffffff'}" fill-opacity="${s?0.45:0.04}" stroke="${s?'#ff5a1f':'#ffe14d'}" stroke-width="${sw*(s?2.6:1.3)}"${p.a>ISO?` stroke-dasharray="${sw*8} ${sw*5}"`:''} data-t="${p.t}"/>`; }
   if(VA.vb[2]<=450) for(const p of P) for(const R of p.rings){ if(area(R)<20) continue; const c=vaSv([R.reduce((s,q)=>s+q[0],0)/R.length, R.reduce((s,q)=>s+q[1],0)/R.length]);
     h+=`<text x="${c[0]}" y="${c[1]}" font-size="${sw*11}" text-anchor="middle" dominant-baseline="middle" fill="#fff" stroke="#000" stroke-width="${sw*2.4}" paint-order="stroke" pointer-events="none">${p.t.split('-').slice(2).join('-')}</text>`; }
   if(VA.pin){ const q=vaSv(VA.pin); h+=`<circle cx="${q[0]}" cy="${q[1]}" r="${sw*6}" fill="#1f6f78" stroke="#fff" stroke-width="${sw*2}" pointer-events="none"/>`; }
@@ -940,7 +1825,7 @@ function vaRender(){ const el=$('va-svg'); if(!VA.vb){ el.innerHTML=''; return; 
   $('va-list').innerHTML = S_.length ? S_.map(p=>`<span class="chip">${p.t} <small>${fmt(p.ala)} m²</small><button type="button" data-unsel="${p.t}" aria-label="Poista ${p.t}">×</button></span>`).join('')+`<b class="tot">Yhteensä ${fmt(tot)} m² · ${VA.city}</b>` : '<span class="hint" style="margin:0">Ei valittuja tontteja.</span>';
   $('va-create').disabled=!S_.length; }
 function vaHit(ev){ const el=$('va-svg'), pt=el.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; const q=pt.matrixTransform(el.getScreenCTM().inverse()); const p=vaReal([q.x,q.y]);
-  return Object.values(VA.parcels).filter(x=>x.a<=ISO && x.rings.some(R=>inside(p,R))).sort((a,b)=>a.a-b.a)[0]; }
+  return Object.values(VA.parcels).filter(x=>vaValittava(x) && x.rings.some(R=>inside(p,R))).sort((a,b)=>a.a-b.a)[0]; }
 function vaInit(){
   const el=$('va-svg');
   el.addEventListener('pointerdown',ev=>{ if(!VA.vb) return; VA.drag={x:ev.clientX,y:ev.clientY,vb:[...VA.vb],moved:false}; el.setPointerCapture(ev.pointerId); });
@@ -1003,7 +1888,7 @@ async function vaCreate(){ const sel=Object.values(VA.sel); if(!sel.length) retu
     const L=([x,y])=>{ const dx=x-cx, dy=y-cy; return [Math.round((dx*c-dy*s)*100)/100, Math.round((dx*s+dy*c)*100)/100]; };
     const loc=ring.map(L), tontit={}; for(const p of sel) p.rings.filter(R=>area(R)>=1).forEach((R,i)=>{ tontit[i?`${p.t} (${i+1})`:p.t]=simplifyRing(R).map(L); });
     // naapurit: valitsemattomat kiinteistöt 120 m säteellä
-    const naapurit=Object.values(VA.parcels).filter(p=>!VA.sel[p.t] && p.a<=ISO && p.rings[0].some(q=>Math.hypot(q[0]-cx,q[1]-cy)<120+Math.sqrt(area(ring)))).flatMap(p=>p.rings.map(R=>simplifyRing(R).map(L)));
+    const naapurit=Object.values(VA.parcels).filter(p=>!VA.sel[p.t] && vaValittava(p) && p.rings[0].some(q=>Math.hypot(q[0]-cx,q[1]-cy)<120+Math.sqrt(area(ring)))).flatMap(p=>p.rings.map(R=>simplifyRing(R).map(L)));
     const {kaava,kaavaPdf}=await kaavaInfo(cx,cy,k);
     const qv=$('va-q').value.trim();
     const nimi=($('va-name').value.trim()) || VA.osoite || (qv && !/^\d/.test(qv) ? qv : 'Suunnittelualue '+sel[0].t);
@@ -1012,7 +1897,7 @@ async function vaCreate(){ const sel=Object.values(VA.sel); if(!sel.length) retu
     const palstaTxt=J.used.length>1?` Alue on ${J.used.length} erillistä palstaa; niiden välinen kaista (n. ${fmt(J.gapA)} m², esim. kulkuväylä) on piirretty alueeseen mutta ei sisälly pinta-alaan eikä tehokkuuteen (TARKISTA).`:'';
     const pudTxt=J.dropped.length?` ${J.dropped.length} kauempana olevaa osaa (yli ${BRIDGE} m) jätettiin pois.`:'';
     const NT={nimi, kunta:k, tunnus:sel.map(p=>p.t).join(', '), origo:[Math.round(cx*100)/100,Math.round(cy*100)/100], ang, kortteli:loc, reunat:loc.map(()=>'raja'), sb:{raja:4}, A,
-      tontit, naapurit, rakennukset:[], kadut:[], sisaanajo:[], kaava:(kaava?kaava+' ':'')+`Suunnittelualue: ${sel.length} kiinteistöä. Rajaetäisyys oletuksena 4 m kaikilta reunoilta.`+palstaTxt+pudTxt, kaavaPdf, lahde:CITY[k].lahde, pohjat:{}, oma:true};
+      tontit, naapurit, rakennukset:[], kadut:[], sisaanajo:[], kaava:(kaava?kaava+' ':`Alueella ei ole voimassa olevaa asemakaavaa${sel.some(p=>/tila/i.test(p.laji||''))?' (rekisteriyksikkö on tila, ei kaavatontti)':''}: rakennusala, kerrosala ja rajaetäisyydet ovat oletuksia. Tarkista yleiskaava ja vireillä olevat asemakaavat karttatasoilta (TARKISTA). `)+`Suunnittelualue: ${sel.length} kiinteistöä. Rajaetäisyys oletuksena 4 m kaikilta reunoilta.`+palstaTxt+pudTxt, kaavaPdf, lahde:CITY[k].lahde, pohjat:{}, oma:true};
     DATA.tontit[key]=NT; saveOwn(); tonttiOptions(); $('tontti').value=key; if(!WM.base) WM.base='orto'; setTontti(key);
     vaOpen(false); toast(`Suunnittelualue luotu (${k}): ${fmt(A)} m²`+(J.used.length>1?` – ${J.used.length} palstaa yhdistetty`:'')+(J.dropped.length?' – kaukana olevia osia jätettiin pois':''));
   }catch(e){ vaMsg('Alueen muodostus epäonnistui: '+e.message,true); } }
@@ -1093,7 +1978,7 @@ function showTab(t){ document.querySelectorAll('.tabs [data-t]').forEach(b=>b.se
   layerUI(); setTontti(Object.keys(DATA.tontit)[0]);
   window.addEventListener('resize',()=>render());
   if(window.claude?.use){
-    claude.use('downloads').then(d=>{ dl=d; if(!d){ $('export-json').hidden=true; $('export-svg').hidden=true; } });
+    claude.use('downloads').then(d=>{ dl=d; if(!d){ $('export-json').hidden=true; $('export-svg').hidden=true; $('export-pdf').hidden=true; } });
     claude.use('db').then(d=>{ db=d; if(!d){ $('save').disabled=true; $('plans-hint').textContent='Tallennus vaatii sisäänkirjautumisen. Voit silti muokata ja ladata JSON-tiedoston.'; } subscribePlans(); });
   } else { db=localDB(); dl=localDL; $('plans-hint').textContent='Suunnitelmat tallentuvat tämän selaimen muistiin. Toiselle koneelle tai claude.ai-editoriin ne siirtyvät JSON-tiedostona.'; subscribePlans(); }
   // suunnitelmat
@@ -1106,12 +1991,13 @@ function showTab(t){ document.querySelectorAll('.tabs [data-t]').forEach(b=>b.se
   document.querySelectorAll('.tabs [data-t]').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
   let tab='kohde'; try{ tab=localStorage.getItem('kaavaeditori-tab')||'kohde'; }catch(e){} showTab(tab);
   // alue, poisto, uusi alue
-  vaInit(); hiddenInfo(); $('del-tontti').onclick=deleteTontti; $('del-pohja').onclick=deletePohja;
-  $('import-json').onclick=()=>$('import-file').click(); $('import-file').addEventListener('change',e=>{ if(e.target.files[0]) importJSON(e.target.files[0]); e.target.value=''; });
+  vaInit(); genInit(); hiddenInfo(); $('del-tontti').onclick=deleteTontti; $('del-pohja').onclick=deletePohja;
+  $('import-json').onclick=()=>$('import-file').click(); $('import-json-top').onclick=()=>$('import-file').click(); $('import-file').addEventListener('change',e=>{ if(e.target.files[0]) importJSON(e.target.files[0]); e.target.value=''; });
   restoreLast(); setStatus();
   let first=false; try{ first=!localStorage.getItem('kaavaeditori-aloitettu'); localStorage.setItem('kaavaeditori-aloitettu','1'); }catch(e){}
   if(first) vaOpen(true);
 })();
+
 
 </script>
 </body>
